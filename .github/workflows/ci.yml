@@ -21,6 +21,9 @@ jobs:
           java-version: '25'
           cache: maven
 
+      - name: Install MockBukkit 26.4
+        uses: ./.github/actions/mockbukkit
+
       - name: Run tests with coverage
         run: mvn -B package
 
@@ -53,23 +56,38 @@ jobs:
           java-version: '25'
           cache: maven
 
+      - name: Install MockBukkit 26.4
+        uses: ./.github/actions/mockbukkit
+
       - name: Run feature tests
         run: mvn -B -Pfeature-tests -Dtest=*FeatureTest test
 
   smoke:
-    name: Paper server smoke test
+    name: Paper server smoke test (${{ matrix.version }})
     runs-on: ubuntu-latest
     needs: test
+    continue-on-error: ${{ matrix.allow-failure == true }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: '1.21.11'
+            java: '21'
+          - version: '26.3'
+            java: '25'
+          - version: '26.4'
+            java: '25'
+            allow-failure: true  # only alpha builds so far
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
+      - name: Set up JDK ${{ matrix.java }}
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ matrix.java }}
 
       - name: Download plugin JAR
         uses: actions/download-artifact@v4
@@ -77,26 +95,15 @@ jobs:
           name: EzTax-${{ github.sha }}
           path: target/
 
-      - name: Resolve latest Paper build
-        id: paper
-        run: |
-          MC_VERSION=$(curl -fsSL https://api.papermc.io/v2/projects/paper | \
-            python3 -c "import sys,json; vs=json.load(sys.stdin)['versions']; print(vs[-1])")
-          BUILD=$(curl -fsSL "https://api.papermc.io/v2/projects/paper/versions/${MC_VERSION}/builds" | \
-            python3 -c "import sys,json; builds=json.load(sys.stdin)['builds']; print(builds[-1]['build'])")
-          JAR_NAME=$(curl -fsSL "https://api.papermc.io/v2/projects/paper/versions/${MC_VERSION}/builds/${BUILD}" | \
-            python3 -c "import sys,json; d=json.load(sys.stdin); print(d['downloads']['application']['name'])")
-          echo "mc_version=${MC_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "build=${BUILD}"           >> "$GITHUB_OUTPUT"
-          echo "jar_name=${JAR_NAME}"     >> "$GITHUB_OUTPUT"
-          echo "Resolved: Paper ${MC_VERSION} build ${BUILD} (${JAR_NAME})"
-
+      # fill.papermc.io replaces the retired api.papermc.io v2 API.
       - name: Download Paper server JAR
         run: |
+          UA="EzTax-CI (https://github.com/ez-plugins/EzTax)"
+          URL=$(curl -fsSL -H "User-Agent: ${UA}" \
+            "https://fill.papermc.io/v3/projects/paper/versions/${{ matrix.version }}/builds" | \
+            python3 -c "import sys,json; b=json.load(sys.stdin); c=next((x for x in b if x.get('channel')=='STABLE'), b[0]); print(c['downloads']['server:default']['url'])")
           mkdir -p smoke-server/plugins
-          curl -fsSL \
-            "https://api.papermc.io/v2/projects/paper/versions/${{ steps.paper.outputs.mc_version }}/builds/${{ steps.paper.outputs.build }}/downloads/${{ steps.paper.outputs.jar_name }}" \
-            -o smoke-server/paper.jar
+          curl -fsSL -H "User-Agent: ${UA}" "$URL" -o smoke-server/paper.jar
 
       - name: Download Vault plugin
         run: |
@@ -164,7 +171,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: paper-smoke-server-log
+          name: paper-smoke-server-log-${{ matrix.version }}
           path: smoke-server/server.log
           retention-days: 7
 
@@ -285,19 +292,28 @@ jobs:
           retention-days: 7
 
   smoke-folia:
-    name: Folia server smoke test
+    name: Folia server smoke test (${{ matrix.version }})
     runs-on: ubuntu-latest
     needs: test
+    continue-on-error: ${{ matrix.allow-failure == true }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: '1.21.11'
+            java: '21'
+          - version: '26.3'
+            java: '25'
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
+      - name: Set up JDK ${{ matrix.java }}
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ matrix.java }}
 
       - name: Download plugin JAR
         uses: actions/download-artifact@v4
@@ -305,26 +321,15 @@ jobs:
           name: EzTax-${{ github.sha }}
           path: target/
 
-      - name: Resolve latest Folia build
-        id: folia
-        run: |
-          MC_VERSION=$(curl -fsSL https://api.papermc.io/v2/projects/folia | \
-            python3 -c "import sys,json; vs=json.load(sys.stdin)['versions']; print(vs[-1])")
-          BUILD=$(curl -fsSL "https://api.papermc.io/v2/projects/folia/versions/${MC_VERSION}/builds" | \
-            python3 -c "import sys,json; builds=json.load(sys.stdin)['builds']; print(builds[-1]['build'])")
-          JAR_NAME=$(curl -fsSL "https://api.papermc.io/v2/projects/folia/versions/${MC_VERSION}/builds/${BUILD}" | \
-            python3 -c "import sys,json; d=json.load(sys.stdin); print(d['downloads']['application']['name'])")
-          echo "mc_version=${MC_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "build=${BUILD}"           >> "$GITHUB_OUTPUT"
-          echo "jar_name=${JAR_NAME}"     >> "$GITHUB_OUTPUT"
-          echo "Resolved: Folia ${MC_VERSION} build ${BUILD} (${JAR_NAME})"
-
+      # fill.papermc.io replaces the retired api.papermc.io v2 API.
       - name: Download Folia server JAR
         run: |
+          UA="EzTax-CI (https://github.com/ez-plugins/EzTax)"
+          URL=$(curl -fsSL -H "User-Agent: ${UA}" \
+            "https://fill.papermc.io/v3/projects/folia/versions/${{ matrix.version }}/builds" | \
+            python3 -c "import sys,json; b=json.load(sys.stdin); c=next((x for x in b if x.get('channel')=='STABLE'), b[0]); print(c['downloads']['server:default']['url'])")
           mkdir -p folia-server/plugins
-          curl -fsSL \
-            "https://api.papermc.io/v2/projects/folia/versions/${{ steps.folia.outputs.mc_version }}/builds/${{ steps.folia.outputs.build }}/downloads/${{ steps.folia.outputs.jar_name }}" \
-            -o folia-server/folia.jar
+          curl -fsSL -H "User-Agent: ${UA}" "$URL" -o folia-server/folia.jar
 
       - name: Download Vault plugin
         run: |
@@ -392,6 +397,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: folia-smoke-server-log
+          name: folia-smoke-server-log-${{ matrix.version }}
           path: folia-server/server.log
           retention-days: 7

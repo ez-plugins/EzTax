@@ -1,0 +1,130 @@
+name: Stable Release
+
+# Fires when a version tag (2.1.0 or v2.1.0) is pushed, or can be run manually with a version.
+on:
+  push:
+    tags:
+      - 'v*'
+      - '[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to release (e.g. 2.1.0)'
+        required: true
+
+jobs:
+  release:
+    name: Stable Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # create the GitHub release and push the tag
+    env:
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      DISCORD_WEBHOOK: ${{ secrets.EZTAX_RELEASE_DISCORD_WEBHOOK }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version from tag
+        id: meta
+        env:
+          RAW_REF: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          VERSION="${RAW_REF#v}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'${RAW_REF}' is not a version tag (expected e.g. 2.1.0)"
+            exit 1
+          fi
+          echo "ref=${RAW_REF}"     >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          # A manual run for an existing tag must build that tag, not the branch head.
+          if git rev-parse --verify --quiet "refs/tags/${RAW_REF}" > /dev/null; then
+            git checkout --detach "refs/tags/${RAW_REF}"
+          fi
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Install MockBukkit 26.4
+        uses: ./.github/actions/mockbukkit
+
+      - name: Set release version
+        run: mvn -B -ntp versions:set -DnewVersion="${{ steps.meta.outputs.version }}" -DgenerateBackupPoms=false
+
+      - name: Build and test
+        run: mvn -B -ntp package
+
+      - name: Extract changelog for this version
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          NOTES=$(awk -v hdr="## [${VERSION}]" \
+            '/^## \[/ && p { exit }
+             index($0, hdr) == 1 { p=1; next }
+             p { print }' \
+            CHANGELOG.md)
+          if [[ -z "$NOTES" ]]; then
+            echo "::error::CHANGELOG.md has no '## [${VERSION}]' section"
+            exit 1
+          fi
+          printf '%s\n' "$NOTES" > release-notes.md
+          cat release-notes.md
+
+      # Manual runs may name a tag that doesn't exist yet; only create it once the build passed.
+      - name: Create and push tag if missing
+        run: |
+          REF="${{ steps.meta.outputs.ref }}"
+          if ! git rev-parse --verify --quiet "refs/tags/${REF}" > /dev/null; then
+            git tag "${REF}" "${{ github.sha }}"
+            git push origin "refs/tags/${REF}"
+          fi
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.meta.outputs.ref }}" \
+            --title "EzTax ${{ steps.meta.outputs.version }}" \
+            --notes-file release-notes.md \
+            "target/EzTax-${{ steps.meta.outputs.version }}.jar"
+
+      - name: Release to Modrinth
+        if: env.MODRINTH_TOKEN != ''
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          modrinth-id: eztax
+          modrinth-token: ${{ env.MODRINTH_TOKEN }}
+          modrinth-featured: true
+          name: "EzTax ${{ steps.meta.outputs.version }}"
+          version: "${{ steps.meta.outputs.version }}"
+          version-type: release
+          files: target/EzTax-${{ steps.meta.outputs.version }}.jar
+          game-versions: ">=1.21"
+          game-versions-filter: release
+          loaders: |
+            bukkit
+            spigot
+            paper
+            purpur
+            folia
+          changelog-file: release-notes.md
+          dependencies: |
+            ezeconomy(optional)
+
+      - name: Post Discord notification
+        if: env.DISCORD_WEBHOOK != ''
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          GH_URL="https://github.com/${{ github.repository }}/releases/tag/${{ steps.meta.outputs.ref }}"
+          PAYLOAD=$(jq -n \
+            --arg version "$VERSION" \
+            --arg url "$GH_URL" \
+            --arg log "$(head -c 3800 release-notes.md)" \
+            '{embeds: [{title: ("EzTax " + $version + " - Stable Release"), url: $url, color: 3447003, description: $log}]}')
+          curl --fail -s -X POST "$DISCORD_WEBHOOK" -H "Content-Type: application/json" -d "$PAYLOAD"

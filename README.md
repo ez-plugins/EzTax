@@ -27,8 +27,8 @@
 
 | Dependency | Version |
 |---|---|
-| [Paper](https://papermc.io) | 1.21.1+ |
-| Java | 17+ |
+| [Paper](https://papermc.io) | 1.21.1 – 26.4 |
+| Java | 21+ (25 for 26.x servers) |
 | [Vault](https://www.spigotmc.org/resources/vault.34315/) | Any |
 | Economy plugin | Any Vault-compatible plugin |
 
