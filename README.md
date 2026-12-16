@@ -82,12 +82,22 @@ tax-sink:
 
 ## Building from source
 
-```bash
-# Install parent POM (first time only)
-cd ../skyblock-experience && mvn install -N
+Building needs JDK 25 and Maven. The tests use MockBukkit 26.4, which is not released yet, so build it into your
+local Maven repository first (once). Maven needs it even when tests are skipped.
 
-# Build shaded JAR
-cd ../EzTax && mvn package -DskipTests
+```bash
+git clone https://github.com/MockBukkit/MockBukkit.git
+cd MockBukkit
+git checkout 0be79e60abe7aff020ddda097034a3119e835ad2
+./gradlew publishToMavenLocal -x test -x javadoc
+```
+
+Then build EzTax:
+
+```bash
+git clone https://github.com/ez-plugins/EzTax.git
+cd EzTax
+mvn package
 # Output: target/EzTax-<version>.jar
 ```
 

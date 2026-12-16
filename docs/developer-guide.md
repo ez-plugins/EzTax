@@ -141,8 +141,8 @@ mvn test
 mvn package -DskipTests
 ```
 
-The parent POM (`com.skyblockexp:skyblockexp-parent`) must be installed in the local Maven
-repository. Clone the `skyblock-experience` monorepo and run `mvn install -N` in its root.
+Building needs JDK 25 and a locally built MockBukkit 26.4; see
+[Building from source](https://github.com/ez-plugins/EzTax#building-from-source).
 
 ---
 
