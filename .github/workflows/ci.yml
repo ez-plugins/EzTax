@@ -107,13 +107,13 @@ jobs:
 
       - name: Download Vault plugin
         run: |
-          VAULT_URL=$(curl -fsSL https://api.github.com/repos/MilkBowl/Vault/releases/latest | \
+          VAULT_URL=$(curl -fsSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/MilkBowl/Vault/releases/latest | \
             python3 -c "import sys,json; d=json.load(sys.stdin); print(next(a['browser_download_url'] for a in d['assets'] if a['name'].endswith('.jar')))")
           curl -fsSL "$VAULT_URL" -o smoke-server/plugins/Vault.jar
 
       - name: Download EssentialsX plugin
         run: |
-          ESS_URL=$(curl -fsSL https://api.github.com/repos/EssentialsX/Essentials/releases/latest | \
+          ESS_URL=$(curl -fsSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/EssentialsX/Essentials/releases/latest | \
             python3 -c "import sys,json; d=json.load(sys.stdin); print(next(a['browser_download_url'] for a in d['assets'] if a['name'].startswith('EssentialsX-') and a['name'].endswith('.jar') and not any(x in a['name'] for x in ['Chat','Spawn','Discord','GeoIP','XMPP','Protect'])))")
           curl -fsSL "$ESS_URL" -o smoke-server/plugins/EssentialsX.jar
 
@@ -157,14 +157,15 @@ jobs:
       - name: Check EzTax loaded without errors
         run: |
           LOG=smoke-server/server.log
-          if grep -iEA 30 "SEVERE.*[Ee]z[Tt]ax|Could not load.*[Ee]z[Tt]ax|Error.*[Ee]z[Tt]ax" "$LOG"; then
+          if grep -iEA 30 "Error occurred while enabling EzTax|SEVERE.*[Ee]z[Tt]ax|Could not load.*[Ee]z[Tt]ax|Error.*[Ee]z[Tt]ax" "$LOG"; then
             echo "::error::EzTax logged errors on Paper startup"
             exit 1
           fi
-          if grep -qiE "Enabling EzTax|EzTax.*enabled|Loading EzTax" "$LOG"; then
+          if grep -qE "EzTax v[0-9.]+ enabled" "$LOG"; then
             echo "Smoke test passed — EzTax loaded on Paper successfully."
           else
-            echo "::warning::EzTax load confirmation not found in log"
+            echo "::error::EzTax did not report that it enabled"
+            exit 1
           fi
 
       - name: Upload server log
@@ -219,13 +220,13 @@ jobs:
 
       - name: Download Vault plugin
         run: |
-          VAULT_URL=$(curl -fsSL https://api.github.com/repos/MilkBowl/Vault/releases/latest | \
+          VAULT_URL=$(curl -fsSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/MilkBowl/Vault/releases/latest | \
             python3 -c "import sys,json; d=json.load(sys.stdin); print(next(a['browser_download_url'] for a in d['assets'] if a['name'].endswith('.jar')))")
           curl -fsSL "$VAULT_URL" -o spigot-server/plugins/Vault.jar
 
       - name: Download EssentialsX plugin
         run: |
-          ESS_URL=$(curl -fsSL https://api.github.com/repos/EssentialsX/Essentials/releases/latest | \
+          ESS_URL=$(curl -fsSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/EssentialsX/Essentials/releases/latest | \
             python3 -c "import sys,json; d=json.load(sys.stdin); print(next(a['browser_download_url'] for a in d['assets'] if a['name'].startswith('EssentialsX-') and a['name'].endswith('.jar') and not any(x in a['name'] for x in ['Chat','Spawn','Discord','GeoIP','XMPP','Protect'])))")
           curl -fsSL "$ESS_URL" -o spigot-server/plugins/EssentialsX.jar
 
@@ -273,14 +274,15 @@ jobs:
           # false positives from library-unpacking lines such as:
           #   Unpacking error_prone_annotations-2.18.0.jar ... /EzTax/EzTax/spigot-server/...
           # which contain both "error" and "EzTax" but are not plugin errors.
-          if grep -EA 30 "/(SEVERE|ERROR)\].*[Ee]z[Tt]ax|Could not load.*[Ee]z[Tt]ax" "$LOG"; then
+          if grep -EA 30 "Error occurred while enabling EzTax|/(SEVERE|ERROR)\].*[Ee]z[Tt]ax|Could not load.*[Ee]z[Tt]ax" "$LOG"; then
             echo "::error::EzTax logged errors on Spigot startup"
             exit 1
           fi
-          if grep -qiE "Enabling EzTax|EzTax.*enabled|Loading EzTax" "$LOG"; then
+          if grep -qE "EzTax v[0-9.]+ enabled" "$LOG"; then
             echo "Smoke test passed — EzTax loaded on Spigot successfully."
           else
-            echo "::warning::EzTax load confirmation not found in log"
+            echo "::error::EzTax did not report that it enabled"
+            exit 1
           fi
 
       - name: Upload server log
@@ -333,13 +335,13 @@ jobs:
 
       - name: Download Vault plugin
         run: |
-          VAULT_URL=$(curl -fsSL https://api.github.com/repos/MilkBowl/Vault/releases/latest | \
+          VAULT_URL=$(curl -fsSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/MilkBowl/Vault/releases/latest | \
             python3 -c "import sys,json; d=json.load(sys.stdin); print(next(a['browser_download_url'] for a in d['assets'] if a['name'].endswith('.jar')))")
           curl -fsSL "$VAULT_URL" -o folia-server/plugins/Vault.jar
 
       - name: Download EssentialsX plugin
         run: |
-          ESS_URL=$(curl -fsSL https://api.github.com/repos/EssentialsX/Essentials/releases/latest | \
+          ESS_URL=$(curl -fsSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/EssentialsX/Essentials/releases/latest | \
             python3 -c "import sys,json; d=json.load(sys.stdin); print(next(a['browser_download_url'] for a in d['assets'] if a['name'].startswith('EssentialsX-') and a['name'].endswith('.jar') and not any(x in a['name'] for x in ['Chat','Spawn','Discord','GeoIP','XMPP','Protect'])))")
           curl -fsSL "$ESS_URL" -o folia-server/plugins/EssentialsX.jar
 
@@ -383,14 +385,15 @@ jobs:
       - name: Check EzTax loaded without errors
         run: |
           LOG=folia-server/server.log
-          if grep -EA 30 "/(SEVERE|ERROR)\].*[Ee]z[Tt]ax|Could not load.*[Ee]z[Tt]ax" "$LOG"; then
+          if grep -EA 30 "Error occurred while enabling EzTax|/(SEVERE|ERROR)\].*[Ee]z[Tt]ax|Could not load.*[Ee]z[Tt]ax" "$LOG"; then
             echo "::error::EzTax logged errors on Folia startup"
             exit 1
           fi
-          if grep -qiE "Enabling EzTax|EzTax.*enabled|Loading EzTax" "$LOG"; then
+          if grep -qE "EzTax v[0-9.]+ enabled" "$LOG"; then
             echo "Smoke test passed — EzTax loaded on Folia successfully."
           else
-            echo "::warning::EzTax load confirmation not found in log"
+            echo "::error::EzTax did not report that it enabled"
+            exit 1
           fi
 
       - name: Upload server log

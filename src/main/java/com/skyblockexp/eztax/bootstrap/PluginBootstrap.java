@@ -57,12 +57,15 @@ public class PluginBootstrap {
             schedulerComponent = new SchedulerComponent(plugin, configComponent.getTaxConfig(), taxEngineComponent.getTaxEngine());
             schedulerComponent.start();
 
-            try {
-                ezSeasonsHook = new EzSeasonsHook(plugin, statsComponent.getStatsService());
-                ezSeasonsHook.hook();
-            } catch (Throwable t) {
-                plugin.getLogger().warning("EzSeasons integration failed to initialise: " + t);
-                ezSeasonsHook = null;
+            // Only touch the integration when EzSeasons is installed: its API classes come from that plugin.
+            if (plugin.getServer().getPluginManager().getPlugin("EzSeasons") != null) {
+                try {
+                    ezSeasonsHook = new EzSeasonsHook(plugin, statsComponent.getStatsService());
+                    ezSeasonsHook.hook();
+                } catch (Throwable t) {
+                    plugin.getLogger().warning("EzSeasons integration failed to initialise: " + t);
+                    ezSeasonsHook = null;
+                }
             }
         } else {
             plugin.getLogger().warning("Vault economy was not detected. EzTax will run in standby mode.");

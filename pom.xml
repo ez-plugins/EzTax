@@ -17,6 +17,7 @@
         <paper.version>26.4.build.64-alpha</paper.version>
         <adventure.version>5.2.0</adventure.version>
         <mockbukkit.version>dev-0be79e6</mockbukkit.version>
+        <softdeps.test.skip>false</softdeps.test.skip>
     </properties>
 
     <repositories>
@@ -253,6 +254,34 @@
                 <configuration>
                     <useModulePath>false</useModulePath>
                 </configuration>
+                <executions>
+                    <execution>
+                        <id>default-test</id>
+                        <configuration>
+                            <excludes>
+                                <exclude>**/MissingSoftDependencyTest.java</exclude>
+                            </excludes>
+                        </configuration>
+                    </execution>
+                    <!-- Same build, but as on a server without the optional plugins -->
+                    <execution>
+                        <id>without-optional-plugins</id>
+                        <goals>
+                            <goal>test</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${softdeps.test.skip}</skip>
+                            <includes>
+                                <include>**/MissingSoftDependencyTest.java</include>
+                            </includes>
+                            <classpathDependencyExcludes>
+                                <classpathDependencyExclude>com.github.MilkBowl:VaultAPI</classpathDependencyExclude>
+                                <classpathDependencyExclude>com.github.ez-plugins.EzEconomy:ezeconomy-bukkit</classpathDependencyExclude>
+                                <classpathDependencyExclude>com.github.ez-plugins.EzSeasons:ezseasons-api</classpathDependencyExclude>
+                            </classpathDependencyExcludes>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.jacoco</groupId>
@@ -276,6 +305,18 @@
         </plugins>
     </build>
         <profiles>
+            <!-- -Dtest replaces each execution's includes, which would run the chosen tests without Vault -->
+            <profile>
+                <id>selected-tests</id>
+                <activation>
+                    <property>
+                        <name>test</name>
+                    </property>
+                </activation>
+                <properties>
+                    <softdeps.test.skip>true</softdeps.test.skip>
+                </properties>
+            </profile>
             <profile>
                 <id>feature-tests</id>
                 <activation>
