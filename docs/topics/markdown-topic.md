@@ -1,8 +1,8 @@
-## **EzTax**
-##### Modern, configurable tax system for Vault-based Minecraft economies
-###### Paper, Folia and forks, Spigot 1.21.1 – 26.4 • Java 21+ • Vault required • Optional: [EzEconomy](https://modrinth.com/plugin/ezeconomy), EzSeasons
+**Modern, configurable tax system for Vault-based Minecraft economies**
 
-**Why EzTax?**
+Paper, Folia and forks, Spigot 1.21.1 – 26.4 • Java 21+ • Vault required • Optional: [EzEconomy](https://modrinth.com/plugin/ezeconomy), [EzSeasons](https://modrinth.com/plugin/ezseasons)
+
+## **Why EzTax?**
 
 * **Transaction Taxes** – Deducts a configurable percentage or flat fee when a player sends money
 * **Wealth Tax** – Periodically taxes players above a configurable balance threshold
@@ -23,7 +23,7 @@
 
 
 
-**Requirements**
+## **Requirements**
 
 * Java 21 or newer (26.x servers need Java 25)
 * Paper, Folia (or a fork of either), or Spigot, Minecraft 1.21.1 – 26.4
@@ -31,7 +31,7 @@
 * A Vault-compatible economy plugin ([EzEconomy](https://modrinth.com/plugin/ezeconomy) recommended)
 
 
-**Commands**
+## **Commands**
 
 * **/tax check** – Preview your next tax amounts and outstanding fines
 * **/tax pay** – Pay all outstanding taxes immediately
@@ -49,7 +49,7 @@
 * **/tax transactiontax** – View or manage transaction tax settings (admin)
 
 
-**Permissions**
+## **Permissions**
 
 * eztax.command.use – Use the /tax command (default: everyone)
 * eztax.command.check – Preview next tax amounts (default: everyone)
@@ -74,7 +74,7 @@
 * eztax.exempt – Permanent exemption from all taxes (default: none)
 
 
-**Configuration**
+## **Configuration**
 
 * Enable/disable each tax type independently
 * Flat or progressive brackets for transaction tax and wealth tax
@@ -87,7 +87,34 @@
 * Debug mode for troubleshooting
 
 
-**Integration**
+## **Progressive Tax Example**
+
+```yaml
+# Rates are percentages: 5 means 5%
+wealth-tax:
+  enabled: true
+  threshold: 10000      # only the balance above this is taxed
+  interval: WEEKLY
+  brackets:
+    - threshold: 0
+      rate: 5           # first 10,000 of the taxable amount
+    - threshold: 10000
+      rate: 10          # next 40,000
+    - threshold: 50000
+      rate: 15          # everything above 50,000
+
+transaction-tax:
+  enabled: true
+  brackets:
+    - threshold: 0
+      rate: 1           # first 5,000 of a payment
+    - threshold: 5000
+      rate: 3           # next 20,000
+    - threshold: 25000
+      rate: 5           # everything above 25,000
+```
+
+## **Integration**
 
 * **EzEconomy** – [Modern Vault Economy Plugin](https://modrinth.com/plugin/ezeconomy)
 * **EzSeasons** – Season-reset summary logged automatically (soft-depend)
@@ -95,7 +122,7 @@
 
 
 
-**FAQ**
+## **FAQ**
 
 * **Q: Does EzTax work on Folia?**
 
@@ -123,7 +150,7 @@
 
 
 
-**Related Plugins**
+## **Related Plugins**
 
 * [**EzEconomy – Modern Vault Economy Plugin**](https://modrinth.com/plugin/ezeconomy)
 * [**EzAuction – Buy Orders, Advanced GUI, Shop Price**](https://modrinth.com/plugin/ezauction)
