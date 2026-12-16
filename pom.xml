@@ -17,6 +17,7 @@
         <paper.version>26.4.build.64-alpha</paper.version>
         <adventure.version>5.2.0</adventure.version>
         <mockbukkit.version>dev-0be79e6</mockbukkit.version>
+        <softdeps.test.skip>false</softdeps.test.skip>
     </properties>
 
     <repositories>
@@ -269,6 +270,7 @@
                             <goal>test</goal>
                         </goals>
                         <configuration>
+                            <skip>${softdeps.test.skip}</skip>
                             <includes>
                                 <include>**/MissingSoftDependencyTest.java</include>
                             </includes>
@@ -303,6 +305,18 @@
         </plugins>
     </build>
         <profiles>
+            <!-- -Dtest replaces each execution's includes, which would run the chosen tests without Vault -->
+            <profile>
+                <id>selected-tests</id>
+                <activation>
+                    <property>
+                        <name>test</name>
+                    </property>
+                </activation>
+                <properties>
+                    <softdeps.test.skip>true</softdeps.test.skip>
+                </properties>
+            </profile>
             <profile>
                 <id>feature-tests</id>
                 <activation>

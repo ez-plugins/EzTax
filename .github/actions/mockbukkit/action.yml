@@ -23,5 +23,11 @@ runs:
         git remote add origin https://github.com/MockBukkit/MockBukkit.git
         git fetch --depth 1 origin 0be79e60abe7aff020ddda097034a3119e835ad2
         git checkout --detach FETCH_HEAD
-        ./gradlew --no-daemon publishToMavenLocal -x test -x javadoc
+        # Gradle's plugin portal and Maven mirrors fail now and then; retry before giving up.
+        for attempt in 1 2 3; do
+          ./gradlew --no-daemon publishToMavenLocal -x test -x javadoc && break
+          [ "$attempt" = 3 ] && exit 1
+          echo "::warning::MockBukkit build failed (attempt $attempt), retrying"
+          sleep $((attempt * 30))
+        done
         ls ~/.m2/repository/org/mockbukkit/mockbukkit/mockbukkit-v26.4/dev-0be79e6
