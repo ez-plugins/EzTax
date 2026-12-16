@@ -33,3 +33,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   `/pay` taxes more than once.
 - `NoClassDefFoundError: net/kyori/adventure/text/Component` on Spigot.
 - `UnsupportedOperationException` from `Bukkit.getScheduler()` on Folia.
+- On Folia, a `command` tax sink now runs on the global region thread, and shared tax data is safe to
+  use from several regions at once.
+- bStats metrics now work on Folia (bStats 3.1.0).

@@ -26,7 +26,7 @@ public class JaloquentTrackedPlayerRepository implements TrackedPlayerRepository
     }
 
     @Override
-    public void upsert(UUID playerUuid, String playerName, double taxAmount) {
+    public synchronized void upsert(UUID playerUuid, String playerName, double taxAmount) {
         String id  = playerUuid.toString();
         long   now = System.currentTimeMillis();
         try {

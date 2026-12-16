@@ -15,6 +15,7 @@ public class EzTaxPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         pluginScheduler = new PluginScheduler(this);
+        if (PluginScheduler.FOLIA) getLogger().info("Folia detected: using region-aware schedulers.");
         bootstrap = new PluginBootstrap(this);
         bootstrap.start();
     }

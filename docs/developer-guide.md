@@ -53,6 +53,19 @@ Each component implements `Component` (`start()`, `stop()`, `reload()`).
 
 ---
 
+## Threading and Folia
+
+On Folia, events fire on many region threads at once. When changing EzTax:
+
+- Schedule through `PluginScheduler`, never `Bukkit.getScheduler()`.
+- Run console commands and other global actions through `runGlobal`.
+- Make state shared between players thread-safe.
+- Keep `folia-supported: true` in `plugin.yml`.
+
+CI starts a Folia server with VaultUnlocked and EzEconomy, runs the tax commands and fails on threading errors.
+
+---
+
 ## Jaloquent integration
 
 EzTax uses [Jaloquent](https://github.com/EzFramework/Jaloquent) (`com.github.EzFramework:jaloquent:1.1.0`)

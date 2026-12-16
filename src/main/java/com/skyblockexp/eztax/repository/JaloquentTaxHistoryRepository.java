@@ -26,7 +26,7 @@ public class JaloquentTaxHistoryRepository implements TaxHistoryRepository {
     }
 
     @Override
-    public void record(UUID playerUuid, String playerName, TaxSink sink, double amount, double balanceBefore) {
+    public synchronized void record(UUID playerUuid, String playerName, TaxSink sink, double amount, double balanceBefore) {
         TaxHistoryModel m = new TaxHistoryModel(UUID.randomUUID().toString());
         m.setPlayerUuid(playerUuid.toString());
         m.setPlayerName(playerName != null ? playerName : "unknown");

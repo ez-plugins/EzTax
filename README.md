@@ -1,8 +1,9 @@
 # EzTax
 
-> A professional, highly configurable tax and fine management plugin for Paper 1.21+ servers.
+> A professional, highly configurable tax and fine management plugin for Paper, Folia and Spigot 1.21+ servers.
 
 [![Paper](https://img.shields.io/badge/Paper-1.21.1%2B-brightgreen)](https://papermc.io)
+[![Folia](https://img.shields.io/badge/Folia-supported-brightgreen)](https://papermc.io/software/folia)
 [![Java](https://img.shields.io/badge/Java-21%2B-blue)](https://adoptium.net)
 [![Vault](https://img.shields.io/badge/Requires-Vault-orange)](https://www.spigotmc.org/resources/vault.34315/)
 
@@ -27,10 +28,14 @@
 
 | Dependency | Version |
 |---|---|
-| [Paper](https://papermc.io) | 1.21.1 – 26.4 |
+| [Paper](https://papermc.io), Folia or a fork, or Spigot | 1.21.1 – 26.4 |
 | Java | 21+ (25 for 26.x servers) |
 | [Vault](https://www.spigotmc.org/resources/vault.34315/) | Any |
 | Economy plugin | Any Vault-compatible plugin |
+
+**Folia and forks:** the original Vault does not load on Folia. Use
+[VaultUnlocked](https://modrinth.com/plugin/vaultunlocked) with an economy plugin that supports Folia, such as
+[EzEconomy](https://modrinth.com/plugin/ezeconomy). See [Folia](docs/getting-started.md#folia).
 
 ---
 

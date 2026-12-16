@@ -2,12 +2,12 @@
 layout: home
 title: EzTax Documentation
 nav_order: 1
-description: "EzTax — Vault economy taxation and inflation control for Paper servers"
+description: "EzTax — Vault economy taxation and inflation control for Paper and Folia servers"
 ---
 
 # EzTax Documentation
 
-Economy taxation and inflation control plugin for Paper 1.21+ servers using Vault.
+Economy taxation and inflation control plugin for Paper, Folia and Spigot 1.21+ servers using Vault (VaultUnlocked on Folia).
 
 ---
 
