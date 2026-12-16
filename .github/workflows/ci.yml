@@ -157,14 +157,15 @@ jobs:
       - name: Check EzTax loaded without errors
         run: |
           LOG=smoke-server/server.log
-          if grep -iEA 30 "SEVERE.*[Ee]z[Tt]ax|Could not load.*[Ee]z[Tt]ax|Error.*[Ee]z[Tt]ax" "$LOG"; then
+          if grep -iEA 30 "Error occurred while enabling EzTax|SEVERE.*[Ee]z[Tt]ax|Could not load.*[Ee]z[Tt]ax|Error.*[Ee]z[Tt]ax" "$LOG"; then
             echo "::error::EzTax logged errors on Paper startup"
             exit 1
           fi
-          if grep -qiE "Enabling EzTax|EzTax.*enabled|Loading EzTax" "$LOG"; then
+          if grep -qE "EzTax v[0-9.]+ enabled" "$LOG"; then
             echo "Smoke test passed — EzTax loaded on Paper successfully."
           else
-            echo "::warning::EzTax load confirmation not found in log"
+            echo "::error::EzTax did not report that it enabled"
+            exit 1
           fi
 
       - name: Upload server log
@@ -273,14 +274,15 @@ jobs:
           # false positives from library-unpacking lines such as:
           #   Unpacking error_prone_annotations-2.18.0.jar ... /EzTax/EzTax/spigot-server/...
           # which contain both "error" and "EzTax" but are not plugin errors.
-          if grep -EA 30 "/(SEVERE|ERROR)\].*[Ee]z[Tt]ax|Could not load.*[Ee]z[Tt]ax" "$LOG"; then
+          if grep -EA 30 "Error occurred while enabling EzTax|/(SEVERE|ERROR)\].*[Ee]z[Tt]ax|Could not load.*[Ee]z[Tt]ax" "$LOG"; then
             echo "::error::EzTax logged errors on Spigot startup"
             exit 1
           fi
-          if grep -qiE "Enabling EzTax|EzTax.*enabled|Loading EzTax" "$LOG"; then
+          if grep -qE "EzTax v[0-9.]+ enabled" "$LOG"; then
             echo "Smoke test passed — EzTax loaded on Spigot successfully."
           else
-            echo "::warning::EzTax load confirmation not found in log"
+            echo "::error::EzTax did not report that it enabled"
+            exit 1
           fi
 
       - name: Upload server log
@@ -383,14 +385,15 @@ jobs:
       - name: Check EzTax loaded without errors
         run: |
           LOG=folia-server/server.log
-          if grep -EA 30 "/(SEVERE|ERROR)\].*[Ee]z[Tt]ax|Could not load.*[Ee]z[Tt]ax" "$LOG"; then
+          if grep -EA 30 "Error occurred while enabling EzTax|/(SEVERE|ERROR)\].*[Ee]z[Tt]ax|Could not load.*[Ee]z[Tt]ax" "$LOG"; then
             echo "::error::EzTax logged errors on Folia startup"
             exit 1
           fi
-          if grep -qiE "Enabling EzTax|EzTax.*enabled|Loading EzTax" "$LOG"; then
+          if grep -qE "EzTax v[0-9.]+ enabled" "$LOG"; then
             echo "Smoke test passed — EzTax loaded on Folia successfully."
           else
-            echo "::warning::EzTax load confirmation not found in log"
+            echo "::error::EzTax did not report that it enabled"
+            exit 1
           fi
 
       - name: Upload server log

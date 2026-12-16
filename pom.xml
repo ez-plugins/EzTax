@@ -253,6 +253,33 @@
                 <configuration>
                     <useModulePath>false</useModulePath>
                 </configuration>
+                <executions>
+                    <execution>
+                        <id>default-test</id>
+                        <configuration>
+                            <excludes>
+                                <exclude>**/MissingSoftDependencyTest.java</exclude>
+                            </excludes>
+                        </configuration>
+                    </execution>
+                    <!-- Same build, but as on a server without the optional plugins -->
+                    <execution>
+                        <id>without-optional-plugins</id>
+                        <goals>
+                            <goal>test</goal>
+                        </goals>
+                        <configuration>
+                            <includes>
+                                <include>**/MissingSoftDependencyTest.java</include>
+                            </includes>
+                            <classpathDependencyExcludes>
+                                <classpathDependencyExclude>com.github.MilkBowl:VaultAPI</classpathDependencyExclude>
+                                <classpathDependencyExclude>com.github.ez-plugins.EzEconomy:ezeconomy-bukkit</classpathDependencyExclude>
+                                <classpathDependencyExclude>com.github.ez-plugins.EzSeasons:ezseasons-api</classpathDependencyExclude>
+                            </classpathDependencyExcludes>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.jacoco</groupId>

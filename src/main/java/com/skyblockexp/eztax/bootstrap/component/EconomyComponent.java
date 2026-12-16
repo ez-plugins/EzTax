@@ -16,6 +16,13 @@ public class EconomyComponent implements Component {
 
     @Override
     public void start() {
+        // Vault is a soft dependency (and Folia refuses the original Vault): VaultHook can't be loaded without it.
+        try {
+            Class.forName("net.milkbowl.vault.economy.Economy", false, getClass().getClassLoader());
+        } catch (ClassNotFoundException e) {
+            plugin.getLogger().severe("Vault is not installed or could not be loaded. On Folia, use a Vault build that supports Folia.");
+            return;
+        }
         this.vaultHook = new VaultHook(plugin);
         this.hooked = vaultHook.hook();
     }
