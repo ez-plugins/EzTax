@@ -22,6 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Minimum server: Paper / Spigot 1.21.1 (`api-version` raised to `1.19`). Java 21 or newer.
 - All `net.kyori` Adventure modules (now 5.2.0) are shaded and relocated into the JAR, and
   inventory/item calls use the legacy String-based Bukkit API.
+- The Maven group ID is now `com.github.ez-plugins`. Java packages are unchanged.
 
 ### Fixed
 - EzTax no longer fails to enable when Vault is not installed or not loaded (as on Folia with the
