@@ -54,6 +54,55 @@ transaction-tax:
 
 ---
 
+## Progressive brackets
+
+Instead of a flat `percentage`, define tiers. Each tier starts at its `threshold` (the transferred amount)
+and applies its `rate` only to the part of the amount inside that tier. The last tier is open-ended.
+
+```yaml
+transaction-tax:
+  enabled: true
+  apply-on-withdraw: true
+  minimum-fee: 1.0
+  brackets:
+    - threshold: 0
+      rate: 0.0
+    - threshold: 100000
+      rate: 5.0
+    - threshold: 500000
+      rate: 10.0
+```
+
+With brackets, amounts that fall entirely in a 0% tier are not taxed; `minimum-fee` only applies once
+some tax is due. The named `limit`/`percent` format used by wealth tax also works here.
+
+---
+
+## EzEconomy
+
+With **EzEconomy 3.3.0 or newer** no setup is needed: EzTax adds the tax as a fee to EzEconomy payments
+(`/pay`, the pay GUI and pay-all). The sender pays `amount + tax`, the recipient receives `amount`.
+`capture-commands` can stay `false`.
+
+- With only `apply-on-deposit`, the tax is collected from the recipient right after the payment.
+- Payments in a non-default currency are charged the fee (with `apply-on-withdraw`), but it is removed
+  from the economy rather than sent to the tax sink or counted in stats.
+
+On older EzEconomy versions, `/pay` bypasses Vault, so set `capture-commands: true`.
+
+## Other economy plugins whose `/pay` does not use Vault
+
+Set `capture-commands: true`.
+
+---
+
+## Where the tax goes
+
+Collected transaction tax is routed to the configured `tax-sink` (`burn`, `player`, `pool` or `command`).
+With the default `burn` the money simply disappears.
+
+---
+
 ## Group overrides
 
 When `group-taxes.enabled: true`, the `transaction-tax` rate for a group takes precedence over

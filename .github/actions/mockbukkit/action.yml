@@ -1,0 +1,27 @@
+name: MockBukkit 26.4
+description: >
+  Installs MockBukkit for Paper 26.4 into the local Maven repository. There is no released 26.4
+  artifact yet, so it is built from the open upgrade PR (MockBukkit/MockBukkit#1694), pinned to a
+  commit. Remove this action once pom.xml can use a released version. Requires JDK 25.
+
+runs:
+  using: composite
+  steps:
+    - name: Restore MockBukkit 26.4 build
+      id: cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.m2/repository/org/mockbukkit/mockbukkit/mockbukkit-v26.4
+        key: mockbukkit-v26.4-0be79e60abe7aff020ddda097034a3119e835ad2
+
+    - name: Build MockBukkit 26.4 from source
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        git init "$RUNNER_TEMP/MockBukkit"
+        cd "$RUNNER_TEMP/MockBukkit"
+        git remote add origin https://github.com/MockBukkit/MockBukkit.git
+        git fetch --depth 1 origin 0be79e60abe7aff020ddda097034a3119e835ad2
+        git checkout --detach FETCH_HEAD
+        ./gradlew --no-daemon publishToMavenLocal -x test -x javadoc
+        ls ~/.m2/repository/org/mockbukkit/mockbukkit/mockbukkit-v26.4/dev-0be79e6

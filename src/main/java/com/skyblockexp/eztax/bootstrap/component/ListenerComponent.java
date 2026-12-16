@@ -29,7 +29,9 @@ public class ListenerComponent implements Component {
 
     @Override
     public void stop() {
-        // nothing
+        // start() registers again on reload; without this, listeners stack up and charge twice.
+        org.bukkit.event.HandlerList.unregisterAll((org.bukkit.plugin.Plugin) plugin);
+        this.started = false;
     }
 
     @Override

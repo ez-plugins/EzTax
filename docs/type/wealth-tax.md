@@ -56,6 +56,25 @@ wealth-tax:
     # amounts above 1 000 000 are taxed at the global percentage (3.0%)
 ```
 
+### Tier-list brackets
+
+Alternatively, list tiers by lower bound. Each tier's `rate` applies to the part of the taxable amount
+inside it; the last tier is open-ended (and replaces `percentage`).
+
+```yaml
+wealth-tax:
+  enabled: true
+  threshold: 0          # tiers apply to balance minus threshold
+  interval: DAILY
+  brackets:
+    - threshold: 0
+      rate: 0.0
+    - threshold: 100000
+      rate: 10.0
+    - threshold: 500000
+      rate: 15.0
+```
+
 ---
 
 ## Options

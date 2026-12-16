@@ -11,11 +11,12 @@
     <packaging>jar</packaging>
 
     <properties>
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
+        <!-- Java 21 bytecode so the jar still loads on 1.21.x; building needs JDK 25 for the Paper 26.x API -->
+        <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <paper.version>1.21.11-R0.1-SNAPSHOT</paper.version>
-        <mockbukkit.version>4.110.0</mockbukkit.version>
+        <paper.version>26.4.build.64-alpha</paper.version>
+        <adventure.version>5.2.0</adventure.version>
+        <mockbukkit.version>dev-0be79e6</mockbukkit.version>
     </properties>
 
     <repositories>
@@ -35,6 +36,19 @@
     </repositories>
 
     <dependencies>
+        <!-- Optional runtime integration: taxes EzEconomy payments through its events -->
+        <dependency>
+            <groupId>com.github.ez-plugins.EzEconomy</groupId>
+            <artifactId>ezeconomy-bukkit</artifactId>
+            <version>v3.3.1</version>
+            <scope>provided</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
         <dependency>
             <groupId>org.bstats</groupId>
             <artifactId>bstats-bukkit</artifactId>
@@ -61,22 +75,22 @@
         <dependency>
             <groupId>net.kyori</groupId>
             <artifactId>adventure-api</artifactId>
-            <version>4.26.1</version>
+            <version>${adventure.version}</version>
         </dependency>
         <dependency>
             <groupId>net.kyori</groupId>
             <artifactId>adventure-key</artifactId>
-            <version>4.26.1</version>
+            <version>${adventure.version}</version>
         </dependency>
         <dependency>
             <groupId>net.kyori</groupId>
             <artifactId>adventure-text-minimessage</artifactId>
-            <version>4.16.0</version>
+            <version>${adventure.version}</version>
         </dependency>
         <dependency>
             <groupId>net.kyori</groupId>
             <artifactId>adventure-text-serializer-legacy</artifactId>
-            <version>4.26.1</version>
+            <version>${adventure.version}</version>
         </dependency>
         <dependency>
             <groupId>net.kyori</groupId>
@@ -98,7 +112,7 @@
         </dependency>
         <dependency>
             <groupId>org.mockbukkit.mockbukkit</groupId>
-            <artifactId>mockbukkit-v1.21</artifactId>
+            <artifactId>mockbukkit-v26.4</artifactId>
             <version>${mockbukkit.version}</version>
             <scope>test</scope>
         </dependency>

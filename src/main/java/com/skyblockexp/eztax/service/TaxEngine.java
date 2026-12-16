@@ -176,6 +176,8 @@ public class TaxEngine {
             return;
         }
         statsService.recordTax(TaxSink.TRANSACTION, amount);
+        // The tax was already withdrawn from the player; route it to the configured sink.
+        distributeTax(amount);
         debug(String.format(Locale.US, "Transaction tax recorded for %s: %.2f", playerName, amount));
     }
 
@@ -343,6 +345,12 @@ public class TaxEngine {
     }
 
     public double calculateTransactionTax(double withdrawalAmount) {
+        java.util.List<Object> brackets = config.getTransactionTaxBrackets();
+        if (!brackets.isEmpty()) {
+            double progressive = calculateProgressiveTax(withdrawalAmount, brackets, config.getTransactionTaxTopRate(), "transaction");
+            // Amounts that fall entirely in a 0% tier stay untaxed; the minimum fee only applies once tax is due.
+            return progressive <= 0 ? 0.0 : roundCurrency(Math.max(progressive, config.getTransactionTaxMinimumFee()));
+        }
         double percentFee = withdrawalAmount * (config.getTransactionTaxPercent() / 100.0D);
         double tax = Math.max(percentFee, config.getTransactionTaxMinimumFee());
         return roundCurrency(tax);
@@ -380,7 +388,7 @@ public class TaxEngine {
             return;
         }
         logger.info(String.format(Locale.US, "Attempting withdraw for %s: amount=%.2f balance=%.2f", player.getName(), amount, balance));
-        EconomyResponse response = economy.withdrawPlayer(player, amount);
+        EconomyResponse response = com.skyblockexp.eztax.economy.TaxedEconomy.withoutTax(() -> economy.withdrawPlayer(player, amount));
         logger.info(String.format(Locale.US, "Withdraw response for %s: success=%s, balance=%.2f, msg=%s", player.getName(), response.transactionSuccess(), response.balance, response.errorMessage));
         if (!response.transactionSuccess()) {
             debug(String.format(Locale.US, "%s tax failed for %s (%s).", sink.name(), player.getUniqueId(), response.errorMessage));
@@ -417,9 +425,13 @@ public class TaxEngine {
      * </ul>
      */
     private void distributeTax(double amount) {
-        if (amount <= 0) {
+        if (amount <= 0 || economy == null) {
             return;
         }
+        com.skyblockexp.eztax.economy.TaxedEconomy.withoutTax(() -> { distributeTaxUntaxed(amount); return null; });
+    }
+
+    private void distributeTaxUntaxed(double amount) {
         SinkDestination dest = SinkDestination.fromString(config.getSinkDestination());
         switch (dest) {
             case BURN:

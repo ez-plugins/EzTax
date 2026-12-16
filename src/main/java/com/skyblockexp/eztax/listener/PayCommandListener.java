@@ -15,9 +15,21 @@ public class PayCommandListener implements Listener {
     private final TaxConfig config;
     private final TaxEngine taxEngine;
 
+    private final boolean ezEconomyEvents;
+
     public PayCommandListener(TaxConfig config, TaxEngine taxEngine) {
+        this(config, taxEngine, false);
+    }
+
+    public PayCommandListener(TaxConfig config, TaxEngine taxEngine, boolean ezEconomyEvents) {
         this.config = config;
         this.taxEngine = taxEngine;
+        this.ezEconomyEvents = ezEconomyEvents;
+    }
+
+    private static boolean isEzEconomyCommand(String label) {
+        org.bukkit.command.PluginCommand command = Bukkit.getPluginCommand(label);
+        return command != null && "EzEconomy".equals(command.getPlugin().getName());
     }
 
     @EventHandler
@@ -39,6 +51,8 @@ public class PayCommandListener implements Listener {
             }
         }
         if (!matches) return;
+        // EzEconomy's own command is taxed through its payment events; don't replace it.
+        if (ezEconomyEvents && isEzEconomyCommand(lower.split("\\s+")[0].substring(1))) return;
 
         String[] parts = trimmed.split("\\s+");
         if (parts.length < 3) return; // not enough args, let normal handler open GUI or fail

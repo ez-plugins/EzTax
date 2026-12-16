@@ -32,6 +32,8 @@ public class TaxConfig {
     private double wealthTaxPercent;
     private TaxInterval wealthTaxInterval;
     private java.util.List<WealthBracket> wealthTaxBrackets;
+    private java.util.List<WealthBracket> transactionTaxBrackets = new java.util.ArrayList<>();
+    private double transactionTaxTopRate;
 
     private boolean inactivityFeeEnabled;
     private int inactivityDays;
@@ -101,20 +103,24 @@ public class TaxConfig {
         this.wealthTaxThreshold = config.getDouble("wealth-tax.threshold", 0.0D);
         this.wealthTaxPercent = config.getDouble("wealth-tax.percentage", 0.0D);
         this.wealthTaxInterval = TaxInterval.fromString(config.getString("wealth-tax.interval", "DAILY"));
-        this.wealthTaxBrackets = new java.util.ArrayList<>();
-        ConfigurationSection bracketsSection = config.getConfigurationSection("wealth-tax.brackets");
-        if (bracketsSection != null) {
-            for (String key : bracketsSection.getKeys(false)) {
-                ConfigurationSection b = bracketsSection.getConfigurationSection(key);
-                if (b == null) continue;
-                double limit = b.getDouble("limit", -1.0);
-                double percent = b.getDouble("percent", -1.0);
-                if (limit >= 0 && percent >= 0) {
-                    wealthTaxBrackets.add(new WealthBracket(limit, percent));
-                }
-            }
-            // ensure sorted by limit asc
-            wealthTaxBrackets.sort((x, y) -> Double.compare(x.limit, y.limit));
+        ParsedBrackets wealth = parseBrackets(config, "wealth-tax.brackets");
+        this.wealthTaxBrackets = wealth.brackets;
+        if (wealth.topRate != null) {
+            // Tier-list format: the last tier is open-ended and applies above the highest threshold.
+            this.wealthTaxPercent = wealth.topRate;
+        }
+        ParsedBrackets txn = parseBrackets(config, "transaction-tax.brackets");
+        this.transactionTaxBrackets = txn.brackets;
+        if (txn.topRate != null) {
+            this.transactionTaxPercent = txn.topRate; // single open-ended tier behaves like a flat rate
+        }
+        this.transactionTaxTopRate = this.transactionTaxPercent;
+
+        if (config.getBoolean("wealth-tax.enabled", false) && wealthTaxBrackets.isEmpty() && wealthTaxPercent <= 0) {
+            plugin.getLogger().warning("Wealth tax is enabled but has no valid brackets and 'wealth-tax.percentage' is 0: nothing will be collected.");
+        }
+        if (this.transactionTaxEnabled && this.transactionTaxPercent <= 0 && this.transactionTaxMinimumFee <= 0 && transactionTaxBrackets.isEmpty()) {
+            plugin.getLogger().warning("Transaction tax is enabled but 'percentage' and 'minimum-fee' are 0: nothing will be collected.");
         }
 
         this.inactivityFeeEnabled = config.getBoolean("inactivity-fee.enabled", false);
@@ -251,6 +257,74 @@ public class TaxConfig {
      */
     public java.util.List<Object> getWealthTaxBrackets() {
         return new java.util.ArrayList<>(wealthTaxBrackets);
+    }
+
+    /** Progressive transaction tax brackets (empty = flat {@code percentage}). */
+    public java.util.List<Object> getTransactionTaxBrackets() {
+        return new java.util.ArrayList<>(transactionTaxBrackets);
+    }
+
+    /** Rate applied above the highest transaction bracket. */
+    public double getTransactionTaxTopRate() {
+        return transactionTaxTopRate;
+    }
+
+    private static final class ParsedBrackets {
+        final java.util.List<WealthBracket> brackets = new java.util.ArrayList<>();
+        Double topRate; // only set for the tier-list format
+    }
+
+    /**
+     * Parses brackets in either supported format:
+     * <ul>
+     *   <li>map: {@code name: {limit: <upper bound>, percent: <rate>}}</li>
+     *   <li>list: {@code - {threshold: <lower bound>, rate: <rate>}}; the last tier is open-ended</li>
+     * </ul>
+     * Both are normalised to upper-limit brackets.
+     */
+    private ParsedBrackets parseBrackets(FileConfiguration config, String path) {
+        ParsedBrackets out = new ParsedBrackets();
+        if (config.isList(path)) {
+            java.util.List<double[]> tiers = new java.util.ArrayList<>();
+            for (Map<?, ?> m : config.getMapList(path)) {
+                Object t = m.get("threshold");
+                Object r = m.containsKey("rate") ? m.get("rate") : m.get("percent");
+                if (!(t instanceof Number) || !(r instanceof Number)
+                        || ((Number) t).doubleValue() < 0 || ((Number) r).doubleValue() < 0) {
+                    plugin.getLogger().warning("Ignoring invalid entry in '" + path + "': " + m + " (needs numeric 'threshold' and 'rate').");
+                    continue;
+                }
+                tiers.add(new double[] {((Number) t).doubleValue(), ((Number) r).doubleValue()});
+            }
+            if (tiers.isEmpty()) {
+                return out;
+            }
+            tiers.sort((x, y) -> Double.compare(x[0], y[0]));
+            if (tiers.get(0)[0] > 0) {
+                out.brackets.add(new WealthBracket(tiers.get(0)[0], 0.0));
+            }
+            for (int i = 0; i < tiers.size() - 1; i++) {
+                if (tiers.get(i + 1)[0] > tiers.get(i)[0]) {
+                    out.brackets.add(new WealthBracket(tiers.get(i + 1)[0], tiers.get(i)[1]));
+                }
+            }
+            out.topRate = tiers.get(tiers.size() - 1)[1];
+            return out;
+        }
+        ConfigurationSection section = config.getConfigurationSection(path);
+        if (section != null) {
+            for (String key : section.getKeys(false)) {
+                ConfigurationSection b = section.getConfigurationSection(key);
+                if (b == null) continue;
+                double limit = b.getDouble("limit", -1.0);
+                double percent = b.getDouble("percent", -1.0);
+                if (limit >= 0 && percent >= 0) {
+                    out.brackets.add(new WealthBracket(limit, percent));
+                }
+            }
+            out.brackets.sort((x, y) -> Double.compare(x.limit, y.limit));
+        }
+        return out;
     }
 
     public boolean isInactivityFeeEnabled() {
