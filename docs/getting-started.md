@@ -19,13 +19,29 @@ description: "Installation and first-run setup for EzTax"
 
 | Requirement | Version |
 |---|---|
-| Paper (or fork) | 1.21.1+ |
+| Paper, Folia (or a fork of either), or Spigot | 1.21.1+ |
 | Java | 21+ |
 | Vault | Latest |
 | Economy plugin | Any Vault-compatible (EssentialsX, CMI, etc.) |
 
 > **Note for Forge/Fabric/hybrid servers:** EzTax targets Paper (and its forks). Hybrid
 > platforms (Mohist, Arclight, etc.) may work but are not officially supported.
+
+---
+
+## Folia
+
+EzTax runs on Folia and Folia-based forks. It detects Folia at startup and logs
+`Folia detected: using region-aware schedulers.`
+
+Every other plugin involved must support Folia too:
+
+| Instead of | Use |
+|---|---|
+| Vault | [VaultUnlocked](https://modrinth.com/plugin/vaultunlocked) (installs as `Vault`) |
+| An economy plugin without Folia support | [EzEconomy](https://modrinth.com/plugin/ezeconomy) 3.3.0+, or any economy that declares Folia support |
+
+With a `command` tax sink, the command runs on the global region thread.
 
 ---
 

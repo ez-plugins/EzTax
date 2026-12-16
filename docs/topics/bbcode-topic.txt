@@ -1,6 +1,6 @@
 [CENTER][SIZE=6][B]EzTax[/B][/SIZE]
 [SIZE=3]Modern, configurable tax system for Vault-based Minecraft economies[/SIZE]
-[SIZE=2]Paper 26.1+ • Java 25+ • Vault required • Optional: [URL='https://modrinth.com/plugin/ezeconomy']EzEconomy[/URL], EzSeasons[/SIZE][/CENTER]
+[SIZE=2]Paper, Folia and forks, Spigot 1.21.1 – 26.4 • Java 21+ • Vault required • Optional: [URL='https://modrinth.com/plugin/ezeconomy']EzEconomy[/URL], EzSeasons[/SIZE][/CENTER]
 
 Get support through [URL='https://discord.gg/yWP95XfmBS']the EzPlugins Discord server[/URL].
 
@@ -20,14 +20,15 @@ Get support through [URL='https://discord.gg/yWP95XfmBS']the EzPlugins Discord s
 [*][B]Reloadable Config[/B] – Apply config changes instantly with /tax reload
 [*][B]EzSeasons Integration[/B] – Logs a season-reset summary of dates and totals collected
 [*][B]Full Vault Compatibility[/B] – Works with any Vault-based economy; [URL='https://modrinth.com/plugin/ezeconomy']EzEconomy[/URL] recommended
+[*][B]Folia Support[/B] – Region-aware scheduling on Folia and its forks
 [*][B]MySQL Support[/B] – Store statistics and tax history in MySQL with automatic schema migration
 [/LIST]
 
 [SIZE=4][B]Requirements[/B][/SIZE]
 [LIST]
-[*]Java 25 or newer
-[*]Paper 26.1+ (Minecraft 26.1)
-[*]Vault
+[*]Java 21 or newer (26.x servers need Java 25)
+[*]Paper, Folia (or a fork of either), or Spigot, Minecraft 1.21.1 – 26.4
+[*]Vault (on Folia: [URL='https://modrinth.com/plugin/vaultunlocked']VaultUnlocked[/URL] and an economy with Folia support)
 [*]A Vault-compatible economy plugin ([URL='https://modrinth.com/plugin/ezeconomy']EzEconomy[/URL] recommended)
 [/LIST]
 
@@ -96,6 +97,10 @@ Get support through [URL='https://discord.gg/yWP95XfmBS']the EzPlugins Discord s
 
 [SIZE=4][B]FAQ[/B][/SIZE]
 [LIST]
+[*][B]Q: Does EzTax work on Folia?[/B]
+[LIST]
+[*]A: Yes, including Folia forks. Install VaultUnlocked instead of Vault, with an economy plugin that supports Folia.
+[/LIST]
 [*][B]Q: Does EzTax require EzEconomy?[/B]
 [LIST]
 [*]A: No, but EzEconomy is recommended for best compatibility and features.
@@ -112,9 +117,9 @@ Get support through [URL='https://discord.gg/yWP95XfmBS']the EzPlugins Discord s
 [LIST]
 [*]A: Yes, EzTax can store statistics and tax history in MySQL with automatic schema migration.
 [/LIST]
-[*][B]Q: What changed in 2.0.0?[/B]
+[*][B]Q: What changed in 2.1.0?[/B]
 [LIST]
-[*]A: Requires Minecraft 26.1 and Java 25. Adds Jaloquent ORM storage, tax history, EzSeasons integration, and an in-game config GUI.
+[*]A: Supports Minecraft 1.21.1 – 26.4 on Java 21+, Folia and EzEconomy 3.3 payments, and fixes taxes that were not collected.
 [/LIST]
 [/LIST]
 

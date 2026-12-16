@@ -11,6 +11,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ExemptionService {
     private final JavaPlugin plugin;
@@ -21,11 +22,12 @@ public class ExemptionService {
     public ExemptionService(JavaPlugin plugin) {
         this.plugin = plugin;
         this.exemptionsFile = new File(plugin.getDataFolder(), "exemptions.yml");
-        this.exemptPlayers = new HashSet<>();
+        // Read from several region threads on Folia
+        this.exemptPlayers = ConcurrentHashMap.newKeySet();
         load();
     }
 
-    public void load() {
+    public synchronized void load() {
         if (!exemptionsFile.exists()) {
             try {
                 exemptionsFile.createNewFile();
@@ -48,7 +50,7 @@ public class ExemptionService {
         }
     }
 
-    public void save() {
+    public synchronized void save() {
         exemptionsConfig.set("exempt-players", exemptPlayers.stream()
             .map(UUID::toString)
             .toArray(String[]::new));

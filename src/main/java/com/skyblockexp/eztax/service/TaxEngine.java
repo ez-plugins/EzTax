@@ -463,7 +463,9 @@ public class TaxEngine {
                 String cmd = config.getSinkCommand();
                 if (cmd != null && !cmd.isEmpty()) {
                     String formatted = cmd.replace("%amount%", String.format(Locale.US, "%.2f", amount));
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), formatted);
+                    // Payments are taxed on region threads in Folia, which may not dispatch console commands.
+                    new com.skyblockexp.eztax.scheduler.PluginScheduler(config.getPlugin())
+                            .runGlobal(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), formatted));
                     debug(String.format(Locale.US, "Tax sink COMMAND: executed '%s'", formatted));
                 }
                 break;

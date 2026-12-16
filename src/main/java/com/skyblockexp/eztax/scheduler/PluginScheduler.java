@@ -64,6 +64,18 @@ public final class PluginScheduler {
     }
 
     /**
+     * Run {@code task} where global server actions such as console commands are allowed.
+     * On Folia that is the global region thread; elsewhere the task runs immediately on the calling thread.
+     */
+    public void runGlobal(Runnable task) {
+        if (FOLIA) {
+            plugin.getServer().getGlobalRegionScheduler().execute(plugin, task);
+        } else {
+            task.run();
+        }
+    }
+
+    /**
      * Schedule {@code task} to run asynchronously at a fixed rate.
      * Returns a {@link Runnable} that, when invoked, cancels the repeating task.
      *

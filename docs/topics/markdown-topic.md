@@ -1,6 +1,6 @@
 ## **EzTax**
 ##### Modern, configurable tax system for Vault-based Minecraft economies
-###### Paper 26.1+ • Java 25+ • Vault required • Optional: [EzEconomy](https://modrinth.com/plugin/ezeconomy), EzSeasons
+###### Paper, Folia and forks, Spigot 1.21.1 – 26.4 • Java 21+ • Vault required • Optional: [EzEconomy](https://modrinth.com/plugin/ezeconomy), EzSeasons
 
 **Why EzTax?**
 
@@ -18,15 +18,16 @@
 * **Reloadable Config** – Apply config changes instantly with `/tax reload`
 * **EzSeasons Integration** – Logs a season-reset summary of dates and totals collected
 * **Full Vault Compatibility** – Works with any Vault-based economy; [EzEconomy](https://modrinth.com/plugin/ezeconomy) recommended
+* **Folia Support** – Region-aware scheduling on Folia and its forks
 * **MySQL Support** – Store statistics and tax history in MySQL with automatic schema migration
 
 
 
 **Requirements**
 
-* Java 25 or newer
-* Paper 26.1+ (Minecraft 26.1)
-* Vault
+* Java 21 or newer (26.x servers need Java 25)
+* Paper, Folia (or a fork of either), or Spigot, Minecraft 1.21.1 – 26.4
+* Vault (on Folia: [VaultUnlocked](https://modrinth.com/plugin/vaultunlocked) and an economy with Folia support)
 * A Vault-compatible economy plugin ([EzEconomy](https://modrinth.com/plugin/ezeconomy) recommended)
 
 
@@ -96,6 +97,10 @@
 
 **FAQ**
 
+* **Q: Does EzTax work on Folia?**
+
+* A: Yes, including Folia forks. Install VaultUnlocked instead of Vault, with an economy plugin that supports Folia.
+
 * **Q: Does EzTax require EzEconomy?**
 
 * A: No, but EzEconomy is recommended for best compatibility and features.
@@ -112,9 +117,9 @@
 
 * A: Yes, EzTax can store statistics and tax history in MySQL with automatic schema migration.
 
-* **Q: What changed in 2.0.0?**
+* **Q: What changed in 2.1.0?**
 
-* A: Requires Minecraft 26.1 and Java 25. Adds Jaloquent ORM storage, tax history, EzSeasons integration, and an in-game config GUI.
+* A: Supports Minecraft 1.21.1 – 26.4 on Java 21+, Folia and EzEconomy 3.3 payments, and fixes taxes that were not collected.
 
 
 

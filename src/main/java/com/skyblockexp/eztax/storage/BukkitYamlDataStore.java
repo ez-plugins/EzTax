@@ -35,7 +35,7 @@ public class BukkitYamlDataStore implements DataStore {
     }
 
     @Override
-    public void save(String path, Map<String, Object> data) {
+    public synchronized void save(String path, Map<String, Object> data) {
         String key = toYamlKey(path);
         for (Map.Entry<String, Object> entry : data.entrySet()) {
             yaml.set(key + "." + entry.getKey(), entry.getValue());
@@ -44,7 +44,7 @@ public class BukkitYamlDataStore implements DataStore {
     }
 
     @Override
-    public Optional<Map<String, Object>> load(String path) {
+    public synchronized Optional<Map<String, Object>> load(String path) {
         ConfigurationSection section = yaml.getConfigurationSection(toYamlKey(path));
         if (section == null) {
             return Optional.empty();
@@ -57,13 +57,13 @@ public class BukkitYamlDataStore implements DataStore {
     }
 
     @Override
-    public void delete(String path) {
+    public synchronized void delete(String path) {
         yaml.set(toYamlKey(path), null);
         persist();
     }
 
     @Override
-    public boolean exists(String path) {
+    public synchronized boolean exists(String path) {
         return yaml.contains(toYamlKey(path));
     }
 

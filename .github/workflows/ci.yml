@@ -333,17 +333,17 @@ jobs:
           mkdir -p folia-server/plugins
           curl -fsSL -H "User-Agent: ${UA}" "$URL" -o folia-server/folia.jar
 
-      - name: Download Vault plugin
+      # Folia refuses the original Vault and EssentialsX; VaultUnlocked and EzEconomy support it.
+      - name: Download VaultUnlocked and EzEconomy
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          VAULT_URL=$(curl -fsSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/MilkBowl/Vault/releases/latest | \
-            python3 -c "import sys,json; d=json.load(sys.stdin); print(next(a['browser_download_url'] for a in d['assets'] if a['name'].endswith('.jar')))")
-          curl -fsSL "$VAULT_URL" -o folia-server/plugins/Vault.jar
-
-      - name: Download EssentialsX plugin
-        run: |
-          ESS_URL=$(curl -fsSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/EssentialsX/Essentials/releases/latest | \
-            python3 -c "import sys,json; d=json.load(sys.stdin); print(next(a['browser_download_url'] for a in d['assets'] if a['name'].startswith('EssentialsX-') and a['name'].endswith('.jar') and not any(x in a['name'] for x in ['Chat','Spawn','Discord','GeoIP','XMPP','Protect'])))")
-          curl -fsSL "$ESS_URL" -o folia-server/plugins/EssentialsX.jar
+          UA="EzTax-CI (https://github.com/ez-plugins/EzTax)"
+          URL=$(curl -fsSL -H "User-Agent: ${UA}" https://api.modrinth.com/v2/project/vaultunlocked/version | \
+            python3 -c "import sys,json; v=next(v for v in json.load(sys.stdin) if v['version_type']=='release' and 'folia' in v['loaders']); print(v['files'][0]['url'])")
+          curl -fsSL -H "User-Agent: ${UA}" "$URL" -o folia-server/plugins/Vault.jar
+          gh release download --repo ez-plugins/EzEconomy --pattern 'ezeconomy-bukkit-*-modern.jar' \
+            --output folia-server/plugins/EzEconomy.jar
 
       - name: Copy plugin JAR
         run: cp target/EzTax-*.jar folia-server/plugins/EzTax.jar
@@ -361,10 +361,12 @@ jobs:
       - name: Run server and wait for ready
         run: |
           cd folia-server
-          java -Xms512m -Xmx1g -jar folia.jar --nogui > server.log 2>&1 &
+          mkfifo console
+          java -Xms512m -Xmx1g -jar folia.jar --nogui < console > server.log 2>&1 &
           SERVER_PID=$!
+          exec 3> console
           ELAPSED=0
-          while [ $ELAPSED -lt 120 ]; do
+          while [ $ELAPSED -lt 180 ]; do
             sleep 2; ELAPSED=$((ELAPSED + 2))
             if grep -q "Done (" server.log 2>/dev/null; then
               echo "Server ready after ${ELAPSED}s"; break
@@ -376,11 +378,16 @@ jobs:
             fi
           done
           if ! grep -q "Done (" server.log 2>/dev/null; then
-            echo "::error::Server did not reach 'Done (' within 120s"
+            echo "::error::Server did not reach 'Done (' within 180s"
             cat server.log
             exit 1
           fi
-          kill $SERVER_PID 2>/dev/null || true
+          # Exercise the schedulers and a reload, then shut down cleanly
+          for cmd in "eztax runtaxpayment" "eztax runwealthtax" "eztax reload" "eztax stats"; do
+            echo "$cmd" >&3; sleep 5
+          done
+          echo "stop" >&3
+          timeout 90 tail --pid=$SERVER_PID -f /dev/null || kill $SERVER_PID
 
       - name: Check EzTax loaded without errors
         run: |
@@ -389,12 +396,18 @@ jobs:
             echo "::error::EzTax logged errors on Folia startup"
             exit 1
           fi
-          if grep -qE "EzTax v[0-9.]+ enabled" "$LOG"; then
-            echo "Smoke test passed — EzTax loaded on Folia successfully."
-          else
-            echo "::error::EzTax did not report that it enabled"
+          if grep -E -A10 "Thread failed main thread check|UnsupportedOperationException|(Exception|Error).*com\.skyblockexp\.eztax|for EzTax" "$LOG"; then
+            echo "::error::EzTax hit an error while running on Folia"
             exit 1
           fi
+          for expected in "EzTax v[0-9.]+ enabled" "economy wrapper active" "EzEconomy payment integration active"; do
+            if ! grep -qE "$expected" "$LOG"; then
+              echo "::error::Missing from the server log: ${expected}"
+              cat "$LOG"
+              exit 1
+            fi
+          done
+          echo "Smoke test passed - EzTax runs on Folia with an economy."
 
       - name: Upload server log
         if: always()
