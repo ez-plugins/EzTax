@@ -74,14 +74,8 @@ After the first start, work through these steps:
 
 ## Building from source
 
-```bash
-git clone <repository-url>
-cd EzTax
-mvn package -DskipTests
-# Output: target/EzTax-x.x.x.jar
-```
-
-Dependencies are downloaded automatically via Maven/JitPack.
+Building needs JDK 25, Maven and a locally built MockBukkit 26.4. See
+[Building from source](https://github.com/ez-plugins/EzTax#building-from-source) in the README.
 
 ---
 
