@@ -31,10 +31,6 @@
             <url>https://repo.maven.apache.org/maven2</url>
         </repository>
         <repository>
-            <id>placeholderapi</id>
-            <url>https://repo.extendedclip.com/releases/</url>
-        </repository>
-        <repository>
             <id>jitpack.io</id>
             <url>https://jitpack.io</url>
         </repository>
@@ -56,8 +52,8 @@
         </dependency>
         <!-- Optional runtime integration: %eztax_...% placeholders -->
         <dependency>
-            <groupId>me.clip</groupId>
-            <artifactId>placeholderapi</artifactId>
+            <groupId>com.github.PlaceholderAPI</groupId>
+            <artifactId>PlaceholderAPI</artifactId>
             <version>2.11.6</version>
             <scope>provided</scope>
         </dependency>
@@ -289,7 +285,7 @@
                                 <classpathDependencyExclude>com.github.MilkBowl:VaultAPI</classpathDependencyExclude>
                                 <classpathDependencyExclude>com.github.ez-plugins.EzEconomy:ezeconomy-bukkit</classpathDependencyExclude>
                                 <classpathDependencyExclude>com.github.ez-plugins.EzSeasons:ezseasons-api</classpathDependencyExclude>
-                                <classpathDependencyExclude>me.clip:placeholderapi</classpathDependencyExclude>
+                                <classpathDependencyExclude>com.github.PlaceholderAPI:PlaceholderAPI</classpathDependencyExclude>
                             </classpathDependencyExcludes>
                         </configuration>
                     </execution>
