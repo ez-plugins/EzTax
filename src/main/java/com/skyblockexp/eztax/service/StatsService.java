@@ -71,7 +71,9 @@ public class StatsService {
         if (amount <= 0) {
             return;
         }
-        plugin.getLogger().info("Recording tax: " + sink.name() + " amount=" + amount);
+        if (config != null && config.isDebug()) {
+            plugin.getLogger().info("Recording tax: " + sink.name() + " amount=" + amount);
+        }
         ensureResets();
         totalRemoved += amount;
         dailyRemoved += amount;

@@ -5,7 +5,7 @@
 
     <groupId>com.github.ez-plugins</groupId>
     <artifactId>eztax</artifactId>
-    <version>2.1.0</version>
+    <version>2.2.0</version>
     <name>EzTax</name>
     <description>Economy taxation and inflation control plugin using Vault.</description>
     <packaging>jar</packaging>
@@ -31,6 +31,10 @@
             <url>https://repo.maven.apache.org/maven2</url>
         </repository>
         <repository>
+            <id>placeholderapi</id>
+            <url>https://repo.extendedclip.com/releases/</url>
+        </repository>
+        <repository>
             <id>jitpack.io</id>
             <url>https://jitpack.io</url>
         </repository>
@@ -49,6 +53,13 @@
                     <artifactId>*</artifactId>
                 </exclusion>
             </exclusions>
+        </dependency>
+        <!-- Optional runtime integration: %eztax_...% placeholders -->
+        <dependency>
+            <groupId>me.clip</groupId>
+            <artifactId>placeholderapi</artifactId>
+            <version>2.11.6</version>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.bstats</groupId>
@@ -278,6 +289,7 @@
                                 <classpathDependencyExclude>com.github.MilkBowl:VaultAPI</classpathDependencyExclude>
                                 <classpathDependencyExclude>com.github.ez-plugins.EzEconomy:ezeconomy-bukkit</classpathDependencyExclude>
                                 <classpathDependencyExclude>com.github.ez-plugins.EzSeasons:ezseasons-api</classpathDependencyExclude>
+                                <classpathDependencyExclude>me.clip:placeholderapi</classpathDependencyExclude>
                             </classpathDependencyExcludes>
                         </configuration>
                     </execution>

@@ -67,6 +67,15 @@ public final class GuiConfig {
      * @param placeholders map of placeholder name -> value
      * @return resolved, legacy-serialized string
      */
+    /**
+     * Title of a menu from {@code menus.<menu>.title}, resolving {@code msg:} keys.
+     * Falls back to {@code fallback} when the menu has no title.
+     */
+    public String getTitle(String menu, String fallback) {
+        String title = getLabel("menus." + menu + ".title");
+        return title == null || title.isEmpty() ? fallback : title;
+    }
+
     public String getLabel(String path, java.util.Map<String, String> placeholders) {
         String raw = config.getString(path, "");
         if (raw == null) return "";

@@ -43,6 +43,8 @@ public class ConfirmAction implements IconClickAction {
             }
         }
 
+        // Only what is actually due can be paid in advance.
+        amount = Math.min(amount, plugin.getTaxEngine().getTaxDue(targetUuid));
         boolean ok = plugin.getTaxEngine().payTax(targetUuid, amount);
         OfflinePlayer target = org.bukkit.Bukkit.getOfflinePlayer(targetUuid);
         if (ok) {

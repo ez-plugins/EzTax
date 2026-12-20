@@ -32,7 +32,7 @@ public class SinksSubcommand implements Subcommand {
         if (sender instanceof org.bukkit.entity.Player) {
             org.bukkit.entity.Player p = (org.bukkit.entity.Player) sender;
             var cfg = plugin.getGuiConfig().getConfig().getConfigurationSection("menus").getConfigurationSection("tax");
-            String title = cfg.getString("title", "EzTax - Tax Overview");
+            String title = plugin.getGuiConfig().getTitle("tax", "EzTax - Tax Overview");
             int size = cfg.getInt("size", 27);
             new com.skyblockexp.eztax.gui.menu.SinksGUI(statsService, title, size).open(p);
             return true;

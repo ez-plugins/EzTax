@@ -35,3 +35,9 @@ history-entry: '<dark_gray>[<white><date></white>] <yellow><type></yellow> <red>
 history-footer: '<gray>Page <white><page></white>/<white><total_pages></white>  (<white><total_events></white> events total)</gray>'
 history-no-database: '<red>Tax history requires MySQL storage. YAML storage does not record per-event history.</red>'
 history-specify-player: '<red>Usage: /eztax history <player> [page]</red>'
+
+# Notifications
+wealth-tax-warning: '<yellow>Heads up: about <gold><amount></gold> wealth tax will be collected from you in <gold><time></gold>.</yellow>'
+wealth-tax-warning-broadcast: '<yellow>Wealth tax will be collected in <gold><time></gold>.</yellow>'
+broadcast-wealth-tax: '<gold>Wealth tax collected: <yellow><amount></yellow> from <yellow><count></yellow> players.</gold>'
+broadcast-inactivity-fee: '<gold>Inactivity fees collected: <yellow><amount></yellow> from <yellow><count></yellow> players.</gold>'

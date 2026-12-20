@@ -39,6 +39,7 @@ public class TaxEngineComponent implements Component {
         this.taxEngine.setExemptionService(exemptionService);
         this.taxEngine.setTaxHistoryRepository(taxHistoryRepository);
         this.taxEngine.setTrackedPlayerRepository(trackedPlayerRepository);
+        this.taxEngine.setPrepaymentService(new com.skyblockexp.eztax.service.PrepaymentService(plugin));
     }
 
     @Override

@@ -47,6 +47,16 @@ public class TaxConfig {
 
     private boolean treasuryEnabled;
 
+    // Notifications
+    private boolean notifyPlayers;
+    private boolean warningsEnabled;
+    private boolean warningsBroadcast;
+    private boolean warningsOnJoin;
+    private List<Long> warningLeadTimes = Collections.emptyList();
+    private boolean broadcastWealthTax;
+    private boolean broadcastInactivityFee;
+    private double broadcastMinimumTotal;
+
     // Sink destination
     private String sinkDestination;
     private String sinkTargetPlayer;
@@ -137,6 +147,15 @@ public class TaxConfig {
         }
 
         this.treasuryEnabled = config.getBoolean("server-treasury.enabled", true);
+
+        this.notifyPlayers = config.getBoolean("notifications.player-message", true);
+        this.warningsEnabled = config.getBoolean("notifications.warnings.enabled", true);
+        this.warningsBroadcast = config.getBoolean("notifications.warnings.broadcast", false);
+        this.warningsOnJoin = config.getBoolean("notifications.warnings.on-join", true);
+        this.warningLeadTimes = parseLeadTimes(config.getList("notifications.warnings.lead-times"));
+        this.broadcastWealthTax = config.getBoolean("notifications.broadcast.wealth-tax", false);
+        this.broadcastInactivityFee = config.getBoolean("notifications.broadcast.inactivity-fee", false);
+        this.broadcastMinimumTotal = Math.max(0.0D, config.getDouble("notifications.broadcast.minimum-total", 0.0D));
 
         // Sink destination
         this.sinkDestination = config.getString("tax-sink.destination", "burn").toLowerCase();
@@ -361,6 +380,65 @@ public class TaxConfig {
 
     public boolean isTreasuryEnabled() {
         return treasuryEnabled;
+    }
+
+    /** Tell a player in chat when a tax or fee was taken from them while they are online. */
+    public boolean isNotifyPlayers() {
+        return notifyPlayers;
+    }
+
+    public boolean isWarningsEnabled() {
+        return warningsEnabled;
+    }
+
+    /** Also announce the upcoming wealth tax to the whole server, without amounts. */
+    public boolean isWarningsBroadcast() {
+        return warningsBroadcast;
+    }
+
+    /** Remind players who log in shortly before a wealth tax run. */
+    public boolean isWarningsOnJoin() {
+        return warningsOnJoin;
+    }
+
+    /** Seconds before the wealth tax run at which to warn, longest first. Never empty or non-positive. */
+    public List<Long> getWarningLeadTimes() {
+        return warningLeadTimes;
+    }
+
+    public boolean isBroadcastWealthTax() {
+        return broadcastWealthTax;
+    }
+
+    public boolean isBroadcastInactivityFee() {
+        return broadcastInactivityFee;
+    }
+
+    /** A run summary is only broadcast when it collected at least this much. */
+    public double getBroadcastMinimumTotal() {
+        return broadcastMinimumTotal;
+    }
+
+    private List<Long> parseLeadTimes(List<?> raw) {
+        List<Long> out = new java.util.ArrayList<>();
+        if (raw == null) {
+            out.add(3600L);
+            out.add(300L);
+            out.add(60L);
+        } else {
+            for (Object o : raw) {
+                if (o instanceof Number && ((Number) o).longValue() > 0) {
+                    long seconds = ((Number) o).longValue();
+                    if (!out.contains(seconds)) {
+                        out.add(seconds);
+                    }
+                } else {
+                    plugin.getLogger().warning("Ignoring invalid entry in 'notifications.warnings.lead-times': " + o + " (needs a positive number of seconds).");
+                }
+            }
+        }
+        out.sort(java.util.Collections.reverseOrder());
+        return Collections.unmodifiableList(out);
     }
 
     // --- storage getters ---

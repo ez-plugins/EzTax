@@ -1,6 +1,6 @@
 [CENTER][SIZE=6][B]EzTax[/B][/SIZE]
 [SIZE=3]Modern, configurable tax system for Vault-based Minecraft economies[/SIZE]
-[SIZE=2]Paper, Folia and forks, Spigot 1.21.1 – 26.4 • Java 21+ • Vault required • Optional: [URL='https://modrinth.com/plugin/ezeconomy']EzEconomy[/URL], EzSeasons[/SIZE][/CENTER]
+[SIZE=2]Paper, Folia and forks, Spigot 1.21.1 – 26.4 • Java 21+ • Vault required • Optional: [URL='https://modrinth.com/plugin/ezeconomy']EzEconomy[/URL], [URL='https://www.spigotmc.org/resources/placeholderapi.6245/']PlaceholderAPI[/URL], EzSeasons[/SIZE][/CENTER]
 
 Get support through [URL='https://discord.gg/yWP95XfmBS']the EzPlugins Discord server[/URL].
 
@@ -17,12 +17,24 @@ Get support through [URL='https://discord.gg/yWP95XfmBS']the EzPlugins Discord s
 [*][B]Tax History[/B] – Paginated, per-player transaction history via /tax history
 [*][B]Stats & Sinks[/B] – View total tax collected and breakdown by type with /tax stats and /tax sinks
 [*][B]In-Game Config GUI[/B] – Edit tax settings live from an inventory GUI
+[*][B]Warnings & Broadcasts[/B] – Players get a heads-up with the exact amount before each wealth tax run, plus optional server-wide summaries
+[*][B]Pay Ahead[/B] – /tax pay can prepay the next wealth tax; the credit is applied automatically when the run happens
+[*][B]PlaceholderAPI[/B] – %eztax_wealth_due%, %eztax_next_wealth%, %eztax_total_collected% and more for scoreboards, tab lists and holograms
 [*][B]Reloadable Config[/B] – Apply config changes instantly with /tax reload
 [*][B]EzSeasons Integration[/B] – Logs a season-reset summary of dates and totals collected
 [*][B]Full Vault Compatibility[/B] – Works with any Vault-based economy; [URL='https://modrinth.com/plugin/ezeconomy']EzEconomy[/URL] recommended
 [*][B]Folia Support[/B] – Region-aware scheduling on Folia and its forks
 [*][B]MySQL Support[/B] – Store statistics and tax history in MySQL with automatic schema migration
 [/LIST]
+
+[SIZE=4][B]Screenshots[/B][/SIZE]
+[CENTER]
+[IMG]https://raw.githubusercontent.com/ez-plugins/EzTax/main/docs/images/warnings-and-collection.png[/IMG]
+[IMG]https://raw.githubusercontent.com/ez-plugins/EzTax/main/docs/images/check-pay-placeholders.png[/IMG]
+[IMG]https://raw.githubusercontent.com/ez-plugins/EzTax/main/docs/images/pay-menu.png[/IMG]
+[IMG]https://raw.githubusercontent.com/ez-plugins/EzTax/main/docs/images/stats-menu.png[/IMG]
+[IMG]https://raw.githubusercontent.com/ez-plugins/EzTax/main/docs/images/admin-config-menu.png[/IMG]
+[/CENTER]
 
 [SIZE=4][B]Requirements[/B][/SIZE]
 [LIST]
@@ -85,6 +97,7 @@ Get support through [URL='https://discord.gg/yWP95XfmBS']the EzPlugins Discord s
 [*]Death fee: percentage, maximum loss, world exemptions
 [*]Tax sink: route to a named player account or remove from economy
 [*]MySQL storage: host, port, database, table prefix
+[*]Notifications: warning lead times, join reminders, broadcast summaries and minimum totals
 [*]Debug mode for troubleshooting
 [/LIST]
 
@@ -117,6 +130,7 @@ transaction-tax:
 [SIZE=4][B]Integration[/B][/SIZE]
 [LIST]
 [*][B]EzEconomy[/B] – [URL='https://modrinth.com/plugin/ezeconomy'][B]Modern Vault Economy Plugin[/B][/URL]
+[*][B]PlaceholderAPI[/B] – Optional (soft-depend). Placeholders: wealth_due, tax_due, fines_due, total_collected, daily_collected, weekly_collected, treasury (each also as _formatted), next_wealth, next_inactivity, exempt
 [*][B]EzSeasons[/B] – Season-reset summary logged automatically (soft-depend)
 [*]Works with any Vault provider
 [/LIST]
@@ -142,6 +156,10 @@ transaction-tax:
 [*][B]Q: Does it support MySQL?[/B]
 [LIST]
 [*]A: Yes, EzTax can store statistics and tax history in MySQL with automatic schema migration.
+[/LIST]
+[*][B]Q: What changed in 2.2.0?[/B]
+[LIST]
+[*]A: Real /tax check and /tax pay amounts (including paying ahead), tax warnings and broadcasts, PlaceholderAPI support, persistent run schedules, and fixes for translated messages and menu titles.
 [/LIST]
 [*][B]Q: What changed in 2.1.0?[/B]
 [LIST]
