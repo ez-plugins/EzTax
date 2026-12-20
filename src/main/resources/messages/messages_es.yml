@@ -35,3 +35,9 @@ history-entry: '<dark_gray>[<white>{date}</white>] <yellow>{type}</yellow> <red>
 history-footer: '<gray>Página <white>{page}</white>/<white>{total_pages}</white>  (<white>{total_events}</white> eventos en total)</gray>'
 history-no-database: '<red>El historial de impuestos requiere almacenamiento MySQL. El almacenamiento YAML no registra eventos individuales.</red>'
 history-specify-player: '<red>Uso: /eztax history {player} [página]</red>'
+
+# Notificaciones
+wealth-tax-warning: '<yellow>Aviso: en <gold><time></gold> se te cobrarán unos <gold><amount></gold> de impuesto al patrimonio.</yellow>'
+wealth-tax-warning-broadcast: '<yellow>El impuesto al patrimonio se cobrará en <gold><time></gold>.</yellow>'
+broadcast-wealth-tax: '<gold>Impuesto al patrimonio cobrado: <yellow><amount></yellow> de <yellow><count></yellow> jugadores.</gold>'
+broadcast-inactivity-fee: '<gold>Cargos por inactividad cobrados: <yellow><amount></yellow> de <yellow><count></yellow> jugadores.</gold>'

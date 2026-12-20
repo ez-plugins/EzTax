@@ -49,7 +49,7 @@ public class TaxGUI extends GUI {
         setItem(15, new IconBuilder(Material.EMERALD).name("Pay Taxes").build());
         registerAction(15, (Player p, ClickType click) -> {
             var cfg = guiConfig.getConfig().getConfigurationSection("menus").getConfigurationSection("pay");
-            String title = cfg.getString("title", "EzTax - Pay Tax");
+            String title = guiConfig.getTitle("pay", "EzTax - Pay Tax");
             int size = cfg.getInt("size", 27);
             new com.skyblockexp.eztax.gui.menu.PayGUI(plugin, title, size).open(p);
         });

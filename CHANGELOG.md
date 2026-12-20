@@ -5,6 +5,51 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [2.2.0] — 2026-12-20
+
+### Added
+- **PlaceholderAPI expansion** (`eztax`, optional): `%eztax_wealth_due%`, `%eztax_tax_due%`,
+  `%eztax_fines_due%`, `%eztax_next_wealth%`, `%eztax_next_wealth_seconds%`, `%eztax_next_inactivity%`,
+  `%eztax_exempt%` and server totals, each amount also as `_formatted`. It registers itself when
+  PlaceholderAPI is installed. See [Placeholders](docs/placeholders.md).
+- **Warnings before the wealth tax**: players who will be charged get a message with the expected
+  amount at the configured `notifications.warnings.lead-times` (default 1 hour, 5 minutes, 1 minute),
+  and a reminder when they log in shortly before a run. Optional server-wide announcement.
+- **Messages when charged**: a player who is online is told when a wealth tax, inactivity fee or
+  death fee is taken (`notifications.player-message`). The `wealth-tax`, `inactivity-fee` and
+  `death-fee` messages existed but were never sent.
+- **Run summaries**: optional broadcast of how much a scheduled wealth tax or inactivity fee run
+  collected (`notifications.broadcast`). Off by default.
+- New `notifications` section in `config.yml`, new messages in every bundled language, and
+  [Notifications](docs/config/notifications.md) documentation.
+
+### Changed
+- The schedule is remembered in `schedule.yml`. Restarting the server or running `/tax reload` no
+  longer pushes the next wealth tax or inactivity fee run back by a full interval. A run that was due
+  while the server was off does not catch up.
+- `/tax pay` and `/tax payfine` now work as prepayments: the amount is taken off what the next
+  scheduled run would charge, instead of being charged twice. The pay GUI only takes what is due.
+- Messages missing from an older `messages.yml` fall back to the bundled English text instead of
+  being empty, and `{placeholder}` style placeholders in the translation files now work.
+- Logging: per-player wealth tax and statistics lines are no longer printed at INFO. Set `debug: true`
+  to see them.
+
+### Fixed
+- `/tax pay` and `/tax payfine` recorded everything as transaction tax or inactivity fee, did not send
+  the money to the configured tax sink and left no entry in the tax history.
+- `/tax check`, `/tax fines`, `/tax pay` and `/tax payfine` now use the same calculation as the
+  scheduled runs, including exemptions and the inactivity period. An active player no longer owes an
+  inactivity fee, and `/tax runtaxpayment` no longer charges the inactivity fee to players who are
+  not inactive.
+- `/eztax pay` for an exempt player or with nothing due no longer takes money.
+- The pay, stats and sinks menus showed the raw `msg:gui.menu...` key as their title instead of the
+  text from `messages.yml`, and the player selection menu ignored its configured title and size.
+- The French translation file contained invalid YAML and could not be loaded.
+- `messages.yml` was missing the texts for `/tax reload`, `/tax check`, `/tax runtaxpayment` and
+  `/tax transactiontax`, so those commands answered with an empty message.
+
+---
+
 ## [2.1.0] — 2026-12-16
 
 ### Added

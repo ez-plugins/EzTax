@@ -18,7 +18,10 @@ public class PlayerSelectionAction implements IconClickAction {
 
     @Override
     public void onClick(Player player, ClickType click) {
-        PlayerSelectionGUI gui = new PlayerSelectionGUI("Select Player", 54, selected -> {
+        var guiConfig = com.skyblockexp.eztax.EzTaxPlugin.getPlugin(com.skyblockexp.eztax.EzTaxPlugin.class).getGuiConfig();
+        String title = guiConfig.getTitle("playerselection", "Select Player");
+        int size = guiConfig.getConfig().getInt("menus.playerselection.size", 54);
+        PlayerSelectionGUI gui = new PlayerSelectionGUI(title, size, selected -> {
             // set target on the PayGUI that opened the selector
             payGUI.setTarget(selected);
             // re-open the pay GUI for the player so they see the updated target

@@ -35,3 +35,9 @@ history-entry: '<dark_gray>[<white>{date}</white>] <yellow>{type}</yellow> <red>
 history-footer: '<gray>第 <white>{page}</white>/<white>{total_pages}</white> 页  (共 <white>{total_events}</white> 条记录)</gray>'
 history-no-database: '<red>税务历史需要 MySQL 存储。YAML 存储不记录单个事件。</red>'
 history-specify-player: '<red>用法：/eztax history {player} [页码]</red>'
+
+# 通知
+wealth-tax-warning: '<yellow>提醒：<gold><time></gold>后将向你征收约 <gold><amount></gold> 的财富税。</yellow>'
+wealth-tax-warning-broadcast: '<yellow>财富税将在 <gold><time></gold>后征收。</yellow>'
+broadcast-wealth-tax: '<gold>已征收财富税：向 <yellow><count></yellow> 名玩家共征收 <yellow><amount></yellow>。</gold>'
+broadcast-inactivity-fee: '<gold>已征收闲置费：向 <yellow><count></yellow> 名玩家共征收 <yellow><amount></yellow>。</gold>'

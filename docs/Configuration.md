@@ -33,7 +33,9 @@ plugins/EzTax/
 │   ├── messages_en.yml
 │   └── ...
 ├── gui.yml             ← GUI item configuration
-└── stats.yml           ← persisted statistics (YAML storage)
+├── stats.yml           ← persisted statistics (YAML storage)
+├── schedule.yml        ← when the next wealth tax / inactivity fee run is due
+└── prepaid.yml         ← amounts players paid ahead with /tax pay and /tax payfine
 ```
 
 ---
@@ -75,6 +77,24 @@ Detailed configuration for each tax type is documented separately:
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `server-treasury.enabled` | boolean | `true` | Track cumulative collected amounts in stats |
+
+---
+
+## Notifications
+
+Player messages, warnings before the wealth tax and run summaries.
+See [docs/config/notifications.md](config/notifications.md) for full documentation.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `notifications.player-message` | boolean | `true` | Message a player when a tax or fee is taken from them while online |
+| `notifications.warnings.enabled` | boolean | `true` | Warn before each wealth tax run |
+| `notifications.warnings.lead-times` | list | `[3600, 300, 60]` | Seconds before the run to warn at |
+| `notifications.warnings.broadcast` | boolean | `false` | Also announce the run to the whole server |
+| `notifications.warnings.on-join` | boolean | `true` | Remind players who log in shortly before a run |
+| `notifications.broadcast.wealth-tax` | boolean | `false` | Broadcast a summary after each wealth tax run |
+| `notifications.broadcast.inactivity-fee` | boolean | `false` | Broadcast a summary after each inactivity fee run |
+| `notifications.broadcast.minimum-total` | double | `0` | Skip summaries below this total |
 
 ---
 

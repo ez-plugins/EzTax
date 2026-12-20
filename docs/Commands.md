@@ -30,8 +30,8 @@ These commands are available to regular players by default.
 | Command | Description | Permission |
 |---|---|---|
 | `/tax check` | Show your current due taxes and outstanding fines | `eztax.command.check` |
-| `/tax pay` | Pay all outstanding taxes immediately | `eztax.command.paytax` |
-| `/tax payfine` | Pay all outstanding fines immediately | `eztax.command.payfine` |
+| `/tax pay` | Pay the wealth tax due at the next run now; that run then charges less | `eztax.command.paytax` |
+| `/tax payfine` | Pay the inactivity fee due at the next run now; that run then charges less | `eztax.command.payfine` |
 | `/tax show` | Display a detailed breakdown of your taxes | `eztax.command.showtax` |
 | `/tax fines` | Display a detailed breakdown of your fines | `eztax.command.showfines` |
 | `/tax stats` | View server-wide tax statistics | `eztax.command.stats` |

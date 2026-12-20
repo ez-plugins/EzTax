@@ -18,6 +18,7 @@ public class PluginBootstrap {
     private CommandComponent commandComponent;
     private ListenerComponent listenerComponent;
     private EzSeasonsHook ezSeasonsHook;
+    private Object placeholderExpansion;
 
     public PluginBootstrap(EzTaxPlugin plugin) {
         this.plugin = plugin;
@@ -57,6 +58,8 @@ public class PluginBootstrap {
             schedulerComponent = new SchedulerComponent(plugin, configComponent.getTaxConfig(), taxEngineComponent.getTaxEngine());
             schedulerComponent.start();
 
+            registerPlaceholders();
+
             // Only touch the integration when EzSeasons is installed: its API classes come from that plugin.
             if (plugin.getServer().getPluginManager().getPlugin("EzSeasons") != null) {
                 try {
@@ -78,6 +81,7 @@ public class PluginBootstrap {
     }
 
     public void stop() {
+        unregisterPlaceholders();
         if (ezSeasonsHook != null) ezSeasonsHook.unhook();
         if (schedulerComponent != null) schedulerComponent.stop();
         if (listenerComponent != null) listenerComponent.stop();
@@ -88,6 +92,36 @@ public class PluginBootstrap {
         if (metricsComponent != null) metricsComponent.stop();
         if (configComponent != null) configComponent.stop();
         if (commandComponent != null) commandComponent.stop();
+    }
+
+    /** Only touches the expansion class when PlaceholderAPI is installed: its API classes come from that plugin. */
+    private void registerPlaceholders() {
+        if (plugin.getServer().getPluginManager().getPlugin("PlaceholderAPI") == null) {
+            return;
+        }
+        try {
+            com.skyblockexp.eztax.integration.EzTaxPlaceholders expansion = new com.skyblockexp.eztax.integration.EzTaxPlaceholders(
+                    plugin, taxEngineComponent.getTaxEngine(), schedulerComponent.getSchedulerService(),
+                    statsComponent.getStatsService(), exemptionComponent.getExemptionService());
+            if (expansion.register()) {
+                placeholderExpansion = expansion;
+                plugin.getLogger().info("PlaceholderAPI detected: registered the %eztax_...% placeholders.");
+            }
+        } catch (Throwable t) {
+            plugin.getLogger().warning("PlaceholderAPI integration failed to initialise: " + t);
+        }
+    }
+
+    private void unregisterPlaceholders() {
+        if (placeholderExpansion == null) {
+            return;
+        }
+        try {
+            ((com.skyblockexp.eztax.integration.EzTaxPlaceholders) placeholderExpansion).unregister();
+        } catch (Throwable t) {
+            plugin.getLogger().warning("Failed to unregister the PlaceholderAPI expansion: " + t);
+        }
+        placeholderExpansion = null;
     }
 
     public void reload() {

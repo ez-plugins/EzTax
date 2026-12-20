@@ -35,6 +35,14 @@ public final class Messages {
     public void reload() {
         File file = new File(plugin.getDataFolder(), "messages.yml");
         configuration = YamlConfiguration.loadConfiguration(file);
+        // Keys added in newer versions fall back to the bundled English text instead of an empty message.
+        try (java.io.InputStream in = plugin.getResource("messages.yml")) {
+            if (in != null) {
+                configuration.setDefaults(YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)));
+            }
+        } catch (java.io.IOException ignored) {
+            // no bundled defaults available
+        }
         prefix = configuration.getString("prefix", "");
         // Ensure prefix is never null
         if (prefix == null) {
@@ -42,8 +50,18 @@ public final class Messages {
         }
     }
 
+    /** The configured text, else the bundled default, else an empty string. */
+    private String raw(String key) {
+        String value = configuration.getString(key);
+        if (value == null) {
+            return "";
+        }
+        // The bundled translations write placeholders as {name}; MiniMessage wants <name>.
+        return value.replaceAll("\\{(?!prefix\\})([a-z_]+)\\}", "<$1>");
+    }
+
     public Component message(String key, TagResolver... resolvers) {
-        String raw = configuration.getString(key, "");
+        String raw = raw(key);
         // Check if message contains {prefix} placeholder
         boolean hasPrefix = raw.contains("{prefix}");
         // Replace {prefix} placeholder with actual prefix value if present in message
@@ -65,7 +83,7 @@ public final class Messages {
     }
 
     public Component plain(String key, TagResolver... resolvers) {
-        String raw = configuration.getString(key, "");
+        String raw = raw(key);
         // Replace {prefix} placeholder with actual prefix value (for plain messages without auto-prefix)
         if (raw.contains("{prefix}")) {
             raw = raw.replace("{prefix}", prefix);

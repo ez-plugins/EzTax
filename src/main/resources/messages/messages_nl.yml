@@ -35,3 +35,9 @@ history-entry: '<dark_gray>[<white>{date}</white>] <yellow>{type}</yellow> <red>
 history-footer: '<gray>Pagina <white>{page}</white>/<white>{total_pages}</white>  (<white>{total_events}</white> gebeurtenissen totaal)</gray>'
 history-no-database: '<red>Belastinggeschiedenis vereist MySQL-opslag. YAML-opslag registreert geen afzonderlijke gebeurtenissen.</red>'
 history-specify-player: '<red>Gebruik: /eztax history {player} [pagina]</red>'
+
+# Meldingen
+wealth-tax-warning: '<yellow>Let op: over <gold><time></gold> wordt ongeveer <gold><amount></gold> vermogensbelasting van je afgeschreven.</yellow>'
+wealth-tax-warning-broadcast: '<yellow>De vermogensbelasting wordt over <gold><time></gold> geïnd.</yellow>'
+broadcast-wealth-tax: '<gold>Vermogensbelasting geïnd: <yellow><amount></yellow> van <yellow><count></yellow> spelers.</gold>'
+broadcast-inactivity-fee: '<gold>Inactiviteitskosten geïnd: <yellow><amount></yellow> van <yellow><count></yellow> spelers.</gold>'

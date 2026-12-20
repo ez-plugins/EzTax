@@ -35,3 +35,9 @@ history-entry: '<dark_gray>[<white>{date}</white>] <yellow>{type}</yellow> <red>
 history-footer: '<gray>ページ <white>{page}</white>/<white>{total_pages}</white>  (合計 <white>{total_events}</white> 件)</gray>'
 history-no-database: '<red>税履歴には MySQL ストレージが必要です。YAML ストレージは個別イベントを記録しません。</red>'
 history-specify-player: '<red>使用法: /eztax history {player} [ページ]</red>'
+
+# 通知
+wealth-tax-warning: '<yellow>お知らせ: <gold><time></gold>後に、約<gold><amount></gold>の資産税が徴収されます。</yellow>'
+wealth-tax-warning-broadcast: '<yellow>資産税は<gold><time></gold>後に徴収されます。</yellow>'
+broadcast-wealth-tax: '<gold>資産税を徴収しました: <yellow><count></yellow>人から<yellow><amount></yellow></gold>'
+broadcast-inactivity-fee: '<gold>非アクティブ料金を徴収しました: <yellow><count></yellow>人から<yellow><amount></yellow></gold>'

@@ -33,7 +33,7 @@ public class PaySubcommand implements Subcommand {
         if (sender instanceof org.bukkit.entity.Player && (args == null || args.length < 2)) {
             org.bukkit.entity.Player p = (org.bukkit.entity.Player) sender;
             var cfg = guiConfig.getConfig().getConfigurationSection("menus").getConfigurationSection("pay");
-            String title = cfg.getString("title", "EzTax - Pay Tax");
+            String title = guiConfig.getTitle("pay", "EzTax - Pay Tax");
             int size = cfg.getInt("size", 27);
             new PayGUI(plugin, title, size).open(p);
             return true;

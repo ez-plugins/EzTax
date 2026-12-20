@@ -35,3 +35,9 @@ history-entry: '<dark_gray>[<white>{date}</white>] <yellow>{type}</yellow> <red>
 history-footer: '<gray>Страница <white>{page}</white>/<white>{total_pages}</white>  (всего <white>{total_events}</white> событий)</gray>'
 history-no-database: '<red>Налоговая история требует MySQL-хранилище. YAML-хранилище не записывает отдельные события.</red>'
 history-specify-player: '<red>Использование: /eztax history {player} [страница]</red>'
+
+# Уведомления
+wealth-tax-warning: '<yellow>Внимание: через <gold><time></gold> с вас будет списано около <gold><amount></gold> налога на богатство.</yellow>'
+wealth-tax-warning-broadcast: '<yellow>Налог на богатство будет списан через <gold><time></gold>.</yellow>'
+broadcast-wealth-tax: '<gold>Налог на богатство собран: <yellow><amount></yellow> с <yellow><count></yellow> игроков.</gold>'
+broadcast-inactivity-fee: '<gold>Сборы за неактивность собраны: <yellow><amount></yellow> с <yellow><count></yellow> игроков.</gold>'

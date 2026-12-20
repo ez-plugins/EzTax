@@ -17,6 +17,8 @@
 | Wealth tax | Periodic bracket-based tax on player balances |
 | Inactivity fee | Flat or percentage fee charged to offline players |
 | Death fee | Flat or percentage deduction on player death |
+| Warnings and broadcasts | Personal warning before the wealth tax, messages when charged, optional run summaries |
+| PlaceholderAPI | `%eztax_wealth_due%`, `%eztax_next_wealth%` and more |
 | Tax sink | Route collected tax to `burn`, a specific `player`, an online player `pool`, or a custom `command` |
 | Jaloquent storage | YAML and MySQL backends through a unified repository layer |
 | Multi-language | Bundled translations: EN, DE, ES, FR, JA, NL, RU, ZH |
@@ -74,6 +76,8 @@ tax-sink:
 | [Permissions](docs/Permissions.md) | Permission node reference |
 | [Configuration](docs/Configuration.md) | All config keys explained |
 | [Tax Sink](docs/config/tax-sink.md) | Sink destination options |
+| [Notifications](docs/config/notifications.md) | Messages, warnings and broadcasts |
+| [Placeholders](docs/placeholders.md) | PlaceholderAPI placeholders |
 | [Storage](docs/config/storage.md) | YAML and MySQL storage setup |
 | [Tax Types](docs/type/transaction-tax.md) | In-depth per-type documentation |
 | [Developer Guide](docs/developer-guide.md) | Architecture and contribution notes |

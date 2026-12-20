@@ -63,6 +63,28 @@ death-fee:
 server-treasury:
   enabled: true
 
+# Chat messages about taxes. Texts live in messages.yml.
+notifications:
+  # Tell a player in chat when a tax or fee was taken from them while they are online.
+  player-message: true
+  # Warn players before the next wealth tax run. Only players who would actually be charged
+  # get a message, and it includes the amount they should expect.
+  warnings:
+    enabled: true
+    # Seconds before the run to warn at, longest first. Entries that are not shorter than the
+    # wealth tax interval are ignored.
+    lead-times: [3600, 300, 60]
+    # Also announce the upcoming run to the whole server (no amounts).
+    broadcast: false
+    # Remind a player who logs in shortly before a run (within the longest lead time).
+    on-join: true
+  # Broadcast a summary after a scheduled run has finished.
+  broadcast:
+    wealth-tax: false
+    inactivity-fee: false
+    # Skip the summary when less than this was collected in total.
+    minimum-total: 0
+
 # Where collected tax money is routed after being withdrawn from the player.
 # Destinations:
 #   burn        — money is destroyed (deflates the economy, the default)

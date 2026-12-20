@@ -34,3 +34,9 @@ history-entry: '<dark_gray>[<white>{date}</white>] <yellow>{type}</yellow> <red>
 history-footer: '<gray>Seite <white>{page}</white>/<white>{total_pages}</white>  (<white>{total_events}</white> Einträge gesamt)</gray>'
 history-no-database: '<red>Die Steuerhistorie erfordert MySQL-Speicher. Der YAML-Speicher zeichnet keine Einzelereignisse auf.</red>'
 history-specify-player: '<red>Verwendung: /eztax history {player} [Seite]</red>'
+
+# Benachrichtigungen
+wealth-tax-warning: '<yellow>Achtung: In <gold><time></gold> werden etwa <gold><amount></gold> Vermögenssteuer von dir eingezogen.</yellow>'
+wealth-tax-warning-broadcast: '<yellow>Die Vermögenssteuer wird in <gold><time></gold> eingezogen.</yellow>'
+broadcast-wealth-tax: '<gold>Vermögenssteuer eingezogen: <yellow><amount></yellow> von <yellow><count></yellow> Spielern.</gold>'
+broadcast-inactivity-fee: '<gold>Inaktivitätsgebühren eingezogen: <yellow><amount></yellow> von <yellow><count></yellow> Spielern.</gold>'
