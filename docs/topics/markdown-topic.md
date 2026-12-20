@@ -171,11 +171,27 @@ transaction-tax:
 
 
 
-## **Related Plugins**
+## **More plugins by Shadow48402**
 
 * [**EzEconomy – Modern Vault Economy Plugin**](https://modrinth.com/plugin/ezeconomy)
-* [**EzAuction – Buy Orders, Advanced GUI, Shop Price**](https://modrinth.com/plugin/ezauction)
 * [**EzShops – Dynamic Shops, Player Shops, Sell Hand/Inv**](https://modrinth.com/plugin/ezshops)
+* [**EzAuction – Buy Orders, Advanced GUI, Shop Price**](https://modrinth.com/plugin/ezauction)
+* [**EzBounty – Put money on players' heads**](https://modrinth.com/plugin/ezplugins-ezbounty)
+* [**EzRTP – Advanced Random Teleport with biome filters and GUI**](https://modrinth.com/plugin/ezplugins-ezrtp)
+* [**EzLifesteal – Hearts, leaderboards and auto-ban for Lifesteal servers**](https://modrinth.com/plugin/ezlifesteal)
+* [**EzAfk – Modern, lightweight AFK management**](https://modrinth.com/plugin/ezafk)
+* [**EzCountdown – Countdowns for sales and events: ActionBar, BossBar, Titles**](https://modrinth.com/plugin/ezcountdown)
+* [**EzFlyTime – Sell flight time with vouchers and particles**](https://modrinth.com/plugin/ezflytime)
+* [**EzClean – Recurring entity clear and lag prevention**](https://modrinth.com/plugin/ezclean)
+* [**EzBoost – Token-based booster system**](https://modrinth.com/plugin/ezboost)
+* [**EzMine – Mining ranks, smarter ore drops and custom pickaxes**](https://modrinth.com/plugin/ezmine)
+* [**EzGenerators – Fast, upgradeable block generators**](https://modrinth.com/plugin/ezgenerators)
+* [**EzSeasons – Advanced resets for your world and other plugins**](https://modrinth.com/plugin/ezseasons)
+* [**EzSkills – Skill-based XP, leveling and timed abilities**](https://modrinth.com/plugin/ez-skills)
+* [**EzAuth – Authentication with 2FA, synced with Xenforo, WordPress or Laravel**](https://modrinth.com/plugin/ezplugins-ezauth)
+* [**Teams API – Passive server-side teams bridge, inspired by Vault**](https://modrinth.com/plugin/teams-api)
+
+All plugins: [modrinth.com/user/Shadow48402](https://modrinth.com/user/Shadow48402)
 
 
 Developed by Shadow48402 | EzPlugins
