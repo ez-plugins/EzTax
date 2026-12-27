@@ -32,10 +32,10 @@ transaction-tax:
   apply-on-withdraw: true   # tax the sender
   apply-on-deposit: false   # tax the recipient
   percentage: 1.0           # % of the transferred amount
-  minimum-fee: 1.0          # minimum fee to prevent micro-tax noise
+  minimum-fee: 0.0          # smallest tax per payment (0 = none)
   commands:
     - pay                   # command names to intercept (no leading '/')
-  capture-commands: false   # true = intercept commands, false = wrap Vault
+  capture-commands: true    # true = tax only these commands, false = tax every Vault withdrawal
 ```
 
 ---
@@ -48,9 +48,9 @@ transaction-tax:
 | `apply-on-withdraw` | boolean | `true` | Tax the player sending the money |
 | `apply-on-deposit` | boolean | `false` | Tax the player receiving the money |
 | `percentage` | double | `1.0` | Percentage taken from the transferred amount |
-| `minimum-fee` | double | `1.0` | Minimum flat fee (avoids tiny taxes on small transfers) |
+| `minimum-fee` | double | `0.0` | Minimum flat fee (avoids tiny taxes on small transfers) |
 | `commands` | list | `[pay]` | Chat command names to intercept when `capture-commands` is `true` |
-| `capture-commands` | boolean | `false` | When `true`, intercept listed chat commands instead of wrapping Vault |
+| `capture-commands` | boolean | `true` | `true`: tax only the listed commands (and EzEconomy payments). `false`: tax every Vault withdrawal, including shops and auctions. Restart after changing it |
 
 ---
 
@@ -82,17 +82,23 @@ some tax is due. The named `limit`/`percent` format used by wealth tax also work
 
 With **EzEconomy 3.3.0 or newer** no setup is needed: EzTax adds the tax as a fee to EzEconomy payments
 (`/pay`, the pay GUI and pay-all). The sender pays `amount + tax`, the recipient receives `amount`.
-`capture-commands` can stay `false`.
+This works with either value of `capture-commands`.
+
+If another plugin (such as EssentialsX) also has `/pay`, EzTax sends `/pay` to EzEconomy instead. Players then
+need EzEconomy's pay permission, and the other plugin's aliases such as `/epay` are not redirected.
 
 - With only `apply-on-deposit`, the tax is collected from the recipient right after the payment.
 - Payments in a non-default currency are charged the fee (with `apply-on-withdraw`), but it is removed
   from the economy rather than sent to the tax sink or counted in stats.
 
-On older EzEconomy versions, `/pay` bypasses Vault, so set `capture-commands: true`.
+On older EzEconomy versions, `/pay` bypasses Vault, so keep `capture-commands: true`.
 
-## Other economy plugins whose `/pay` does not use Vault
+## Other economy plugins
 
-Set `capture-commands: true`.
+With `capture-commands: true`, EzTax handles `/pay <player> <amount>` itself and moves the money through Vault.
+Only players who are online or have joined before can be paid.
+The economy plugin's own `/pay` extras (such as pay toggles or `1k` amounts) do not apply. Add any aliases
+you want taxed to `commands`.
 
 ---
 

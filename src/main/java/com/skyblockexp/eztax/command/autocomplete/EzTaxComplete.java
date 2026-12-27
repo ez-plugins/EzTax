@@ -19,6 +19,8 @@ public class EzTaxComplete implements Autocomplete {
             if (sender.hasPermission("eztax.command.runwealthtax")) res.add("runwealthtax");
             if (sender.hasPermission("eztax.command.runtaxpayment")) res.add("runtaxpayment");
             if (sender.hasPermission("eztax.command.transactiontax.view") || sender.hasPermission("eztax.command.transactiontax.manage")) res.add("transactiontax");
+            if (sender.hasPermission("eztax.command.preview")) res.add("preview");
+            if (sender.hasPermission("eztax.command.preset")) res.add("preset");
             if (sender.hasPermission("eztax.command.settaxrate")) res.add("settaxrate");
             if (sender.hasPermission("eztax.command.exempt")) res.add("exempt");
             if (sender.hasPermission("eztax.command.unexempt")) res.add("unexempt");

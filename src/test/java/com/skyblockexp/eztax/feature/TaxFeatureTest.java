@@ -22,6 +22,7 @@ public class TaxFeatureTest extends AbstractEzTaxTest {
 
     @Test
     public void transactionTax_isApplied_and_statsRecorded_feature() {
+        enableAllTaxes();
         PlayerMock player = server.addPlayer("taxplayer_feature");
         Economy econ = plugin.getTaxEngine().getEconomy();
 
@@ -47,6 +48,7 @@ public class TaxFeatureTest extends AbstractEzTaxTest {
 
     @Test
     public void transactionTax_minimumFee_applies_feature() {
+        enableAllTaxes();
         PlayerMock player = server.addPlayer("minfeepayer");
         Economy econ = plugin.getTaxEngine().getEconomy();
 
@@ -73,6 +75,7 @@ public class TaxFeatureTest extends AbstractEzTaxTest {
 
     @Test
     public void wealthTax_appliesUsingConfigBrackets_and_statsRecorded_feature() {
+        enableAllTaxes();
         PlayerMock player = server.addPlayer("wealthplayer_feature");
 
         plugin.getConfig().set("wealth-tax.threshold", 100.0);

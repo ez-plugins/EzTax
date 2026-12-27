@@ -62,6 +62,7 @@ public class TaxEdgeFeatureTest extends com.skyblockexp.eztax.test.AbstractEzTax
 
     @Test
     public void deposit_tax_toggle_applies_or_skips() {
+        enableAllTaxes();
         PlayerMock player = server.addPlayer("deposittest");
         // Ensure deposit-tax is disabled initially
         plugin.getConfig().set("transaction-tax.apply-on-deposit", false);

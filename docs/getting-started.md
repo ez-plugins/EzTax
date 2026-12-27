@@ -55,14 +55,29 @@ With a `command` tax sink, the command runs on the global region thread.
 
 ---
 
+## Presets
+
+`/tax preset <name> confirm` sets the tax rules in one step:
+
+| Preset | `/pay` tax | Wealth tax | Inactivity fee | Death fee |
+|---|---|---|---|---|
+| `pay-only` (new install default) | 1% | off | off | off |
+| `gentle` | 1% | 1% weekly above 250,000 | off | off |
+| `hardcore` | 3%, on every Vault withdrawal | 2% daily above 100,000 | 500 after 30 days | 1%, max 5,000 |
+
+A preset replaces rates, brackets and group rates. The tax sink, storage, notifications and death fee worlds
+stay as they are. The previous file is kept as `config-backup-<time>.yml`. Run `/tax preview` afterwards.
+
+---
+
 ## First-run checklist
 
 After the first start, work through these steps:
 
 1. **Confirm Vault is hooked** — check the console for `[EzTax] Vault economy hooked`.
-2. **Enable the tax types you want** — each tax type defaults to either `true` or `false`;
-   check [Configuration](Configuration.md) for defaults.
-3. **Set rates** — configure `percentage` / `flat-fee` values for each enabled tax type.
+2. **Enable the tax types you want** — a new install only taxes `/pay` (1%). The wealth tax, inactivity fee
+   and death fee are off; see [Configuration](Configuration.md).
+3. **Set rates** — configure `percentage` / `flat-fee` values, then run `/tax preview` to see what they would collect.
 4. **Choose a sink destination** — decide where collected money goes:
    `burn` (destroy), `player`, `pool`, or `command`. See [Tax Sink](config/tax-sink.md).
 5. **Configure storage** — `yml` (default) requires no setup; `mysql` needs host/database/credentials.
@@ -99,7 +114,7 @@ config keys to add manually.
 | **2.0.x** (legacy) | 1.21.4 and later | 26.1 |
 | **1.x** (legacy) | 1.20.x and earlier | — |
 
-EzTax 2.2.0 runs on Paper 1.21.1 and later, including 26.4, with Java 21 or newer (26.x servers need Java 25).
+EzTax 2.3.0 runs on Paper 1.21.1 and later, including 26.4, with Java 21 or newer (26.x servers need Java 25).
 It no longer requires the Paper 26.x platform versioning introduced in 1.21.4.
 
 EzTax 1.x will continue to receive critical bug fixes but no new features.

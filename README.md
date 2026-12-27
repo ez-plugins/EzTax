@@ -54,12 +54,11 @@
 ## Quick start
 
 ```yaml
-# config.yml — minimal example
-global-tax-enabled: true
-
+# config.yml — a new install only taxes /pay; other taxes are off
 transaction-tax:
   enabled: true
-  rate: 5.0          # 5% on every /pay
+  percentage: 5.0    # 5% on every /pay (default 1%)
+  capture-commands: true
 
 tax-sink:
   destination: burn  # burn | player | pool | command

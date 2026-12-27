@@ -5,6 +5,38 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [2.3.0] — 2026-12-27
+
+### Added
+- `/tax preset <pay-only|gentle|hardcore> confirm` (`eztax.command.preset`, default op): applies a
+  ready-made tax setup and keeps a backup of `config.yml`.
+- `/tax preview` (`eztax.command.preview`, default op): the totals, player counts and five largest payers of
+  the next wealth tax and inactivity fee runs, without charging anyone. A tax that is switched off is shown
+  as if it were on, so rates can be checked before enabling it.
+
+### Changed
+- With EzEconomy 3.3.0+, `/pay` is handled by EzEconomy even when another plugin owns the command, so the
+  payment is taxed through EzEconomy's pay events.
+- New installs are gentler: only `/pay` is taxed (1%, no minimum fee, `capture-commands: true`). The wealth
+  tax, inactivity fee and death fee are off until enabled. Existing `config.yml` files are not changed.
+
+### Fixed
+- `/tax reload` did not re-read `config.yml` from disk, so file edits only applied after a restart. A file
+  with a YAML error now leaves the current settings in place.
+- Captured `/pay` accepted `NaN` and `Infinity` as amounts, ran for players without permission for the
+  command, and ran even when another plugin had cancelled it.
+- Captured `/pay` to a mistyped name sent the money to a player who had never joined. Such payments are
+  now refused.
+
+### Upgrading
+- Your existing tax settings stay as they are. The new defaults only apply to new installs.
+- If EzEconomy and another plugin both have `/pay`, players now need EzEconomy's pay permission. Aliases
+  such as `/epay` or `/essentials:pay` are not redirected.
+- With `capture-commands: true`, `/pay` can no longer pay accounts that never join, such as a town or server
+  bank.
+
+---
+
 ## [2.2.0] — 2026-12-20
 
 ### Added

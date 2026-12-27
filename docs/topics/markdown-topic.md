@@ -19,6 +19,9 @@ Paper, Folia and forks, Spigot 1.21.1 – 26.4 • Java 21+ • Vault required �
 * **Pay Ahead** – `/tax pay` can prepay the next wealth tax; the credit is applied automatically when the run happens
 * **PlaceholderAPI** – `%eztax_wealth_due%`, `%eztax_next_wealth%`, `%eztax_total_collected%` and more for scoreboards, tab lists and holograms
 * **Reloadable Config** – Apply config changes instantly with `/tax reload`
+* **Tax Preview** – `/tax preview` shows what the next wealth tax and inactivity fee runs would collect, without charging anyone
+* **Setup Presets** – `/tax preset` applies a `pay-only`, `gentle` or `hardcore` setup and backs up your config first
+* **Gentle Defaults** – New installs only tax `/pay` (1%) until you switch on more
 * **EzSeasons Integration** – Logs a season-reset summary of dates and totals collected
 * **Full Vault Compatibility** – Works with any Vault-based economy; [EzEconomy](https://modrinth.com/plugin/ezeconomy) recommended
 * **Folia Support** – Region-aware scheduling on Folia and its forks
@@ -56,6 +59,8 @@ Paper, Folia and forks, Spigot 1.21.1 – 26.4 • Java 21+ • Vault required �
 * **/tax stats** – View server-wide tax statistics
 * **/tax history [player]** – View paginated tax transaction history
 * **/tax reload** – Reload config (admin)
+* **/tax preview** – Show what the next runs would collect (admin)
+* **/tax preset <name> confirm** – Apply a ready-made tax setup (admin)
 * **/tax sinks** – View configured tax sink destinations (admin)
 * **/tax runwealthtax** – Manually trigger a wealth tax cycle (admin/testing)
 * **/tax runtaxpayment** – Manually trigger a tax payment run (admin/testing)
@@ -76,6 +81,8 @@ Paper, Folia and forks, Spigot 1.21.1 – 26.4 • Java 21+ • Vault required �
 * eztax.command.history – View own tax history (default: everyone)
 * eztax.command.history.others – View any player's tax history (default: op)
 * eztax.command.reload – Reload config (default: op)
+* eztax.command.preview – Preview the next tax runs (default: op)
+* eztax.command.preset – Apply a tax preset (default: op)
 * eztax.command.sinks – View tax sinks (default: op)
 * eztax.command.runwealthtax – Trigger wealth tax run (default: op)
 * eztax.command.runtaxpayment – Trigger tax payment run (default: op)
@@ -160,6 +167,10 @@ transaction-tax:
 * **Q: Does it support MySQL?**
 
 * A: Yes, EzTax can store statistics and tax history in MySQL with automatic schema migration.
+
+* **Q: What changed in 2.3.0?**
+
+* A: `/tax preview`, setup presets, gentler defaults for new installs (existing configs stay as they are), `/pay` goes to EzEconomy 3.3.0+ even if another plugin also has it, and fixes for `/tax reload` and captured `/pay`.
 
 * **Q: What changed in 2.2.0?**
 

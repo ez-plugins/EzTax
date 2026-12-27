@@ -1,5 +1,7 @@
 debug: false
 
+# A new install only taxes /pay. The wealth tax, inactivity fee and death fee are off until you enable them.
+
 # Group-based tax rates (requires Vault permission groups)
 # If enabled, player's group tax rate will override the default percentage
 # Players without a group or with unknown groups will use the fallback rate
@@ -22,17 +24,18 @@ transaction-tax:
   apply-on-withdraw: true
   apply-on-deposit: false
   percentage: 1.0
-  minimum-fee: 1.0
+  minimum-fee: 0.0
   # Commands to intercept (chat-based) for applying transaction tax. Names without leading '/'.
   # If capture-commands is true, EzTax will NOT register the taxed Vault economy wrapper
   # and will instead apply transaction tax when these commands are used.
   commands:
     - pay
-  # When true, use command/chat interception for transaction tax; otherwise use Vault economy wrapping when available.
-  capture-commands: false
+  # true: only the commands above are taxed (and EzEconomy payments). Shops, auctions and other
+  # plugins are not. false: every Vault withdrawal is taxed. Restart the server after changing this.
+  capture-commands: true
 
 wealth-tax:
-  enabled: true
+  enabled: false
   threshold: 250000
   percentage: 2.0
   interval: DAILY
@@ -49,13 +52,13 @@ wealth-tax:
   #     percent: 2.0
 
 inactivity-fee:
-  enabled: true
+  enabled: false
   days-inactive: 30
   flat-fee: 500
   percentage: 0.0
 
 death-fee:
-  enabled: true
+  enabled: false
   percentage: 0.5
   max-loss: 5000
   disabled-worlds: []
