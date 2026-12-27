@@ -348,6 +348,25 @@ jobs:
       - name: Copy plugin JAR
         run: cp target/EzTax-*.jar folia-server/plugins/EzTax.jar
 
+      # A new install only taxes /pay. Switch on the Vault wrapper and the scheduled taxes so they run on Folia.
+      - name: Enable every tax
+        run: |
+          mkdir -p folia-server/plugins/EzTax
+          python3 - <<'PY'
+          import re
+          config = open('src/main/resources/config.yml', encoding='utf-8').read().replace('\r\n', '\n')
+
+          def switch(text, pattern, value):
+              text, found = re.subn(pattern, r'\g<1>' + value, text, count=1, flags=re.M)
+              assert found == 1, pattern
+              return text
+
+          config = switch(config, r'^([ \t]+capture-commands: )true', 'false')
+          for section in ('wealth-tax', 'inactivity-fee', 'death-fee'):
+              config = switch(config, r'^(' + section + r':\n(?:(?:[ \t#].*)?\n)*?[ \t]+enabled: )false', 'true')
+          open('folia-server/plugins/EzTax/config.yml', 'w', encoding='utf-8').write(config)
+          PY
+
       - name: Configure server
         run: |
           echo "eula=true" > folia-server/eula.txt
