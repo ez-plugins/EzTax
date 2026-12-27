@@ -22,6 +22,7 @@ public final class EzEconomyPayIntegration {
             return false;
         }
         Bukkit.getPluginManager().registerEvents(new EzEconomyPayListener(config, taxEngine), plugin);
+        Bukkit.getPluginManager().registerEvents(new EzEconomyPayRedirect(), plugin);
         plugin.getLogger().info("Transaction taxes: EzEconomy payment integration active.");
         return true;
     }

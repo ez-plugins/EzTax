@@ -290,7 +290,20 @@ public class TaxEngine {
 
     /** What the player would be charged by the next scheduled wealth tax run, ignoring prepayments. */
     private double calculateWealthTax(OfflinePlayer player) {
-        if (!config.isWealthTaxEnabled() || economy == null) {
+        return config.isWealthTaxEnabled() ? wealthTaxAmount(player) : 0.0;
+    }
+
+    /**
+     * What a run of {@code sink} would take from this player, even when that tax is switched off.
+     * Nothing is charged and prepayments are not used up.
+     */
+    public double previewCharge(OfflinePlayer player, TaxSink sink) {
+        double amount = sink == TaxSink.WEALTH ? wealthTaxAmount(player) : inactivityFeeAmount(player);
+        return Math.max(0.0, roundCurrency(amount - credit(player.getUniqueId(), sink)));
+    }
+
+    private double wealthTaxAmount(OfflinePlayer player) {
+        if (economy == null) {
             return 0.0;
         }
         
@@ -327,7 +340,11 @@ public class TaxEngine {
 
     /** What the player would be charged by the next inactivity fee run, ignoring prepayments. */
     private double calculateInactivityFee(OfflinePlayer player) {
-        if (!config.isInactivityFeeEnabled() || economy == null) {
+        return config.isInactivityFeeEnabled() ? inactivityFeeAmount(player) : 0.0;
+    }
+
+    private double inactivityFeeAmount(OfflinePlayer player) {
+        if (economy == null) {
             return 0.0;
         }
         

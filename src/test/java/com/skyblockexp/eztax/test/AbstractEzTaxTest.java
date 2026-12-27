@@ -55,6 +55,18 @@ public abstract class AbstractEzTaxTest {
         MockBukkit.unmock();
     }
 
+    /** Turn on every tax and tax all Vault withdrawals, then restart so the economy wrapper is registered. */
+    protected void enableAllTaxes() {
+        plugin.getConfig().set("transaction-tax.capture-commands", false);
+        plugin.getConfig().set("transaction-tax.minimum-fee", 1.0);
+        plugin.getConfig().set("wealth-tax.enabled", true);
+        plugin.getConfig().set("inactivity-fee.enabled", true);
+        plugin.getConfig().set("death-fee.enabled", true);
+        plugin.saveConfig();
+        server.getPluginManager().disablePlugin(plugin);
+        server.getPluginManager().enablePlugin(plugin);
+    }
+
     protected Permission getPermissionProvider() {
         var reg = server.getServicesManager().getRegistration(Permission.class);
         return reg != null ? reg.getProvider() : null;

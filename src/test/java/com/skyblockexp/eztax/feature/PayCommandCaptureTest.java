@@ -117,7 +117,6 @@ public class PayCommandCaptureTest extends AbstractEzTaxTest {
 
     @Test
     public void capture_commands_target_not_found_cancels() {
-        // API returns an OfflinePlayer for arbitrary names; listener will treat that as a valid deposit target
         plugin.getConfig().set("transaction-tax.capture-commands", true);
         plugin.saveConfig();
         plugin.reloadEzTax();
@@ -126,24 +125,25 @@ public class PayCommandCaptureTest extends AbstractEzTaxTest {
         Economy econ = plugin.getTaxEngine().getEconomy();
         econ.depositPlayer(sender, 100.0);
 
-        double amount = 10.0;
-        double expectedTax = plugin.getTaxEngine().calculateTransactionTaxForPlayer(sender.getPlayer(), amount);
-
         PlayerCommandPreprocessEvent event = new PlayerCommandPreprocessEvent(sender.getPlayer(), "/pay nobody 10");
         server.getPluginManager().callEvent(event);
 
-        // event is cancelled by the listener (it handled the command) and funds are transferred to the offline account
         assertTrue(event.isCancelled());
-        assertEquals(100.0 - amount - expectedTax, econ.getBalance(sender), 0.001);
+        assertEquals(100.0, econ.getBalance(sender), 0.001);
+        assertEquals(0.0, econ.getBalance(server.getOfflinePlayer("nobody")), 0.001);
+    }
 
-        var offline = server.getOfflinePlayer("nobody");
-        assertEquals(amount, econ.getBalance(offline), 0.001);
+    @Test
+    public void capture_commands_pays_offline_player_who_joined_before() {
+        PlayerMock sender = server.addPlayer("nina");
+        PlayerMock target = server.addPlayer("oscar");
+        target.disconnect();
+        Economy econ = plugin.getTaxEngine().getEconomy();
+        econ.depositPlayer(sender, 100.0);
 
-        File statsFile = new File(plugin.getDataFolder(), "stats.yml");
-        assertTrue(statsFile.exists());
-        FileConfiguration stats = YamlConfiguration.loadConfiguration(statsFile);
-        double recorded = stats.getDouble("eztax_stats.stats.sink_transaction", 0.0);
-        assertEquals(expectedTax, recorded, 0.001);
+        server.getPluginManager().callEvent(new PlayerCommandPreprocessEvent(sender.getPlayer(), "/pay oscar 10"));
+
+        assertEquals(10.0, econ.getBalance(target), 0.001);
     }
 
     @Test

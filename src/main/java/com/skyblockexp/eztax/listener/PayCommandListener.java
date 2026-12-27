@@ -32,7 +32,7 @@ public class PayCommandListener implements Listener {
         return command != null && "EzEconomy".equals(command.getPlugin().getName());
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onPlayerCommand(PlayerCommandPreprocessEvent event) {
         String message = event.getMessage();
         if (message == null) return;
@@ -58,12 +58,21 @@ public class PayCommandListener implements Listener {
         if (parts.length < 3) return; // not enough args, let normal handler open GUI or fail
 
         Player sender = event.getPlayer();
+        // Not allowed to use the command: leave it to the server to refuse it.
+        org.bukkit.command.PluginCommand command = Bukkit.getPluginCommand(parts[0].substring(1).toLowerCase());
+        if (command != null && !command.testPermissionSilent(sender)) return;
+
         String targetName = parts[1];
         String amountStr = parts[2];
         double amount;
         try {
             amount = Double.parseDouble(amountStr);
         } catch (NumberFormatException ex) {
+            sender.sendMessage("Invalid amount: " + amountStr);
+            event.setCancelled(true);
+            return;
+        }
+        if (!Double.isFinite(amount)) {
             sender.sendMessage("Invalid amount: " + amountStr);
             event.setCancelled(true);
             return;
@@ -75,7 +84,8 @@ public class PayCommandListener implements Listener {
         }
 
         OfflinePlayer target = Bukkit.getOfflinePlayer(targetName);
-        if (target == null || (target.getName() == null && !target.isOnline())) {
+        // Bukkit returns a player for any name, so a typo would send the money to an account nobody uses.
+        if (target == null || (!target.isOnline() && !target.hasPlayedBefore())) {
             sender.sendMessage("Player not found: " + targetName);
             event.setCancelled(true);
             return;

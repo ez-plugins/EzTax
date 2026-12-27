@@ -46,6 +46,8 @@ These commands require operator permissions or explicit permission nodes.
 |---|---|---|
 | `/tax reload` | Reload the plugin configuration without restarting | `eztax.command.reload` |
 | `/tax sinks` | Display the configured economic sink destinations | `eztax.command.sinks` |
+| `/tax preset [name]` | List the ready-made tax setups; `/tax preset <name> confirm` applies one and backs up `config.yml` | `eztax.command.preset` |
+| `/tax preview` | Show what the next wealth tax and inactivity fee runs would collect and who pays most, without charging. Also works for taxes that are switched off | `eztax.command.preview` |
 | `/tax runtaxpayment` | Manually trigger an immediate tax payment run | `eztax.command.runtaxpayment` |
 | `/tax runwealthtax` | Manually trigger an immediate wealth tax cycle | `eztax.command.runwealthtax` |
 

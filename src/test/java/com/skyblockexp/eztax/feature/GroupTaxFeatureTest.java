@@ -49,6 +49,7 @@ public class GroupTaxFeatureTest extends AbstractEzTaxTest {
 
     @Test
     public void group_based_transaction_tax_applies_different_rate() {
+        enableAllTaxes();
         // configure group rates in plugin config
         plugin.getConfig().set("transaction-tax.percentage", 5.0);
         plugin.getConfig().set("group-taxes.enabled", true);

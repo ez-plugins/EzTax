@@ -16,6 +16,9 @@ import com.skyblockexp.eztax.command.execute.SetTaxRateExecute;
 import com.skyblockexp.eztax.command.execute.TransactionTaxExecute;
 import com.skyblockexp.eztax.command.subcommand.eztax.ReloadSubcommand;
 import com.skyblockexp.eztax.command.subcommand.eztax.CheckSubcommand;
+import com.skyblockexp.eztax.command.subcommand.eztax.PreviewSubcommand;
+import com.skyblockexp.eztax.command.subcommand.eztax.PresetSubcommand;
+import com.skyblockexp.eztax.command.autocomplete.PresetComplete;
 import com.skyblockexp.eztax.command.subcommand.eztax.PaySubcommand;
 import com.skyblockexp.eztax.command.subcommand.eztax.ConfigGuiSubcommand;
 import com.skyblockexp.eztax.command.subcommand.eztax.PayFineSubcommand;
@@ -91,6 +94,8 @@ public class EzTaxExecute extends com.skyblockexp.eztax.command.CmdExecutor {
         registerSubcommand("reload", new ReloadSubcommand(plugin, messages));
         registerSubcommand("settaxrate", setTaxRateCmd);
         registerSubcommand("check", new CheckSubcommand(plugin, taxEngine, messages));
+        registerSubcommand("preview", new PreviewSubcommand(plugin, config, taxEngine, messages));
+        registerSubcommand("preset", new PresetSubcommand(plugin, messages));
         registerSubcommand("pay", new PaySubcommand(plugin, taxEngine, messages, plugin.getGuiConfig()));
         registerSubcommand("config", new ConfigGuiSubcommand(plugin));
         registerSubcommand("payfine", new PayFineSubcommand(plugin, taxEngine, messages));
@@ -105,6 +110,7 @@ public class EzTaxExecute extends com.skyblockexp.eztax.command.CmdExecutor {
         registerSubcommand("history", new HistorySubcommand(plugin, taxEngine, taxHistoryRepository, trackedPlayerRepository, messages));
 
         registerAutocomplete("", new EzTaxComplete());
+        registerAutocomplete("preset", new PresetComplete());
         registerAutocomplete("exempt", new ExemptComplete());
         registerAutocomplete("transactiontax", new TransactionTaxComplete());
         registerAutocomplete("settaxrate", new SetTaxRateComplete(config));
@@ -137,7 +143,11 @@ public class EzTaxExecute extends com.skyblockexp.eztax.command.CmdExecutor {
                 || sender.hasPermission("eztax.command.transactiontax.view")
                 || sender.hasPermission("eztax.command.reload")
                 || sender.hasPermission("eztax.command.runwealthtax")
-                || sender.hasPermission("eztax.command.runtaxpayment")) {
+                || sender.hasPermission("eztax.command.runtaxpayment")
+                || sender.hasPermission("eztax.command.preview")
+                || sender.hasPermission("eztax.command.preset")) {
+                messageManager.send(sender, "help-line", Placeholder.parsed("command", "/eztax preview"), Placeholder.parsed("description", "Show what the next runs would collect"));
+                messageManager.send(sender, "help-line", Placeholder.parsed("command", "/eztax preset [name]"), Placeholder.parsed("description", "Apply a ready-made tax setup"));
                 messageManager.send(sender, "help-line", Placeholder.parsed("command", "/eztax settaxrate <rate> [group]"), Placeholder.parsed("description", "Set tax rate"));
                 messageManager.send(sender, "help-line", Placeholder.parsed("command", "/eztax exempt <player>"), Placeholder.parsed("description", "Exempt player from taxes"));
                 messageManager.send(sender, "help-line", Placeholder.parsed("command", "/eztax unexempt <player>"), Placeholder.parsed("description", "Remove player exemption"));

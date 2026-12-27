@@ -16,6 +16,7 @@ public class TaxIntegrationTest extends AbstractEzTaxTest {
 
     @Test
     public void transactionTax_isApplied_and_statsRecorded() {
+        enableAllTaxes();
         PlayerMock player = server.addPlayer("taxplayer");
         Economy econ = plugin.getTaxEngine().getEconomy();
 
@@ -44,6 +45,7 @@ public class TaxIntegrationTest extends AbstractEzTaxTest {
 
     @Test
     public void wealthTax_appliesUsingConfigBrackets_and_statsRecorded() {
+        enableAllTaxes();
         PlayerMock player = server.addPlayer("wealthplayer");
         // Lower the wealth tax threshold to make testable
         plugin.getConfig().set("wealth-tax.threshold", 100.0);
