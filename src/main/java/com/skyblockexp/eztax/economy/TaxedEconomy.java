@@ -289,7 +289,8 @@ public class TaxedEconomy implements Economy {
                 ? delegate.withdrawPlayer(playerName, amount)
                 : delegate.withdrawPlayer(playerName, worldName, amount);
         }
-        if (detached || BYPASS.get() || config == null || !config.isTransactionTaxEnabled() || !config.isTransactionTaxApplyOnWithdraw() || mutableTaxEngine == null) {
+        if (detached || BYPASS.get() || config == null || !config.isTransactionTaxEnabled() || !config.isTransactionTaxApplyOnWithdraw() || mutableTaxEngine == null
+                || mutableTaxEngine.isTaxAccount(playerName)) {
             return worldName == null
                 ? delegate.withdrawPlayer(playerName, amount)
                 : delegate.withdrawPlayer(playerName, worldName, amount);
@@ -322,7 +323,8 @@ public class TaxedEconomy implements Economy {
                 ? delegate.withdrawPlayer(player, amount)
                 : delegate.withdrawPlayer(player, worldName, amount);
         }
-        if (detached || BYPASS.get() || config == null || !config.isTransactionTaxEnabled() || !config.isTransactionTaxApplyOnWithdraw() || mutableTaxEngine == null) {
+        if (detached || BYPASS.get() || config == null || !config.isTransactionTaxEnabled() || !config.isTransactionTaxApplyOnWithdraw() || mutableTaxEngine == null
+                || mutableTaxEngine.isTaxAccount(player)) {
             return worldName == null
                 ? delegate.withdrawPlayer(player, amount)
                 : delegate.withdrawPlayer(player, worldName, amount);
@@ -369,7 +371,8 @@ public class TaxedEconomy implements Economy {
                 ? delegate.depositPlayer(playerName, amount)
                 : delegate.depositPlayer(playerName, worldName, amount);
         }
-        if (detached || BYPASS.get() || config == null || !config.isTransactionTaxEnabled() || !config.isTransactionTaxApplyOnDeposit() || mutableTaxEngine == null) {
+        if (detached || BYPASS.get() || config == null || !config.isTransactionTaxEnabled() || !config.isTransactionTaxApplyOnDeposit() || mutableTaxEngine == null
+                || mutableTaxEngine.isTaxAccount(playerName)) {
             return worldName == null
                 ? delegate.depositPlayer(playerName, amount)
                 : delegate.depositPlayer(playerName, worldName, amount);
@@ -402,7 +405,8 @@ public class TaxedEconomy implements Economy {
                 ? delegate.depositPlayer(player, amount)
                 : delegate.depositPlayer(player, worldName, amount);
         }
-        if (detached || BYPASS.get() || config == null || !config.isTransactionTaxEnabled() || !config.isTransactionTaxApplyOnDeposit() || mutableTaxEngine == null) {
+        if (detached || BYPASS.get() || config == null || !config.isTransactionTaxEnabled() || !config.isTransactionTaxApplyOnDeposit() || mutableTaxEngine == null
+                || mutableTaxEngine.isTaxAccount(player)) {
             return worldName == null
                 ? delegate.depositPlayer(player, amount)
                 : delegate.depositPlayer(player, worldName, amount);

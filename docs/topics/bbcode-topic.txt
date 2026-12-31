@@ -59,6 +59,7 @@ Get support through [URL='https://discord.gg/yWP95XfmBS']the EzPlugins Discord s
 [*][B]/tax reload[/B] – Reload config (admin)
 [*][B]/tax preview[/B] – Show what the next runs would collect (admin)
 [*][B]/tax preset <name> confirm[/B] – Apply a ready-made tax setup (admin)
+[*][B]/tax account set <name>[/B] – Pay collected tax into one account; /tax account disable turns it off (admin)
 [*][B]/tax sinks[/B] – View configured tax sink destinations (admin)
 [*][B]/tax runwealthtax[/B] – Manually trigger a wealth tax cycle (admin/testing)
 [*][B]/tax runtaxpayment[/B] – Manually trigger a tax payment run (admin/testing)
@@ -81,6 +82,7 @@ Get support through [URL='https://discord.gg/yWP95XfmBS']the EzPlugins Discord s
 [*]eztax.command.reload – Reload config (default: op)
 [*]eztax.command.preview – Preview the next tax runs (default: op)
 [*]eztax.command.preset – Apply a tax preset (default: op)
+[*]eztax.command.account – Choose the tax account (default: op)
 [*]eztax.command.sinks – View tax sinks (default: op)
 [*]eztax.command.runwealthtax – Trigger wealth tax run (default: op)
 [*]eztax.command.runtaxpayment – Trigger tax payment run (default: op)
@@ -164,6 +166,8 @@ transaction-tax:
 [LIST]
 [*]A: Yes, EzTax can store statistics and tax history in MySQL with automatic schema migration.
 [/LIST]
+[*][B]Q: What changed in 2.4.0?[/B]
+[*]A: /tax account to pay collected tax into one account from in game, and a fix for plugins that kept using old tax settings after /tax reload.
 [*][B]Q: What changed in 2.3.0?[/B]
 [LIST]
 [*]A: /tax preview, setup presets, gentler defaults for new installs (existing configs stay as they are), /pay goes to EzEconomy 3.3.0+ even if another plugin also has it, and fixes for /tax reload and captured /pay.

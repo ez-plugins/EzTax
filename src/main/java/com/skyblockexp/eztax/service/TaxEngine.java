@@ -29,6 +29,17 @@ public class TaxEngine {
     private TrackedPlayerRepository trackedPlayerRepository;
     private PrepaymentService prepaymentService;
     private TaxCollectionListener collectionListener;
+    private final TaxAccount taxAccount;
+    private boolean warnedUnknownAccount;
+
+    /** The tax account is never charged: its own money would only come straight back to it. */
+    public boolean isTaxAccount(OfflinePlayer player) {
+        return taxAccount.is(player);
+    }
+
+    public boolean isTaxAccount(String playerName) {
+        return taxAccount.is(playerName);
+    }
 
     public void setPrepaymentService(PrepaymentService prepaymentService) {
         this.prepaymentService = prepaymentService;
@@ -178,6 +189,7 @@ public class TaxEngine {
         this.vaultHook = vaultHook;
         this.economy = vaultHook != null ? vaultHook.getEconomy() : null;
         this.logger = logger;
+        this.taxAccount = new TaxAccount(config);
     }
 
     /**
@@ -262,6 +274,10 @@ public class TaxEngine {
             return;
         }
         
+        if (isTaxAccount(player)) {
+            return;
+        }
+
         if (config.getDeathFeeDisabledWorlds().contains(player.getWorld().getName())) {
             return;
         }
@@ -312,6 +328,9 @@ public class TaxEngine {
             debug("Wealth tax skipped for " + player.getName() + " (exempt)");
             return 0.0;
         }
+        if (isTaxAccount(player)) {
+            return 0.0;
+        }
         
         double balance = economy.getBalance(player);
         if (balance <= config.getWealthTaxThreshold()) {
@@ -353,7 +372,7 @@ public class TaxEngine {
             return 0.0;
         }
 
-        if (!isInactive(player)) {
+        if (isTaxAccount(player) || !isInactive(player)) {
             return 0.0;
         }
         
@@ -501,16 +520,9 @@ public class TaxEngine {
             case BURN:
                 // Money is already withdrawn; nothing else to do.
                 break;
-            case PLAYER: {
-                String name = config.getSinkTargetPlayer();
-                if (name != null && !name.isEmpty()) {
-                    @SuppressWarnings("deprecation")
-                    OfflinePlayer target = Bukkit.getOfflinePlayer(name);
-                    economy.depositPlayer(target, amount);
-                    debug(String.format(Locale.US, "Tax sink PLAYER: deposited %.2f to %s", amount, name));
-                }
+            case PLAYER:
+                payTaxAccount(amount);
                 break;
-            }
             case POOL: {
                 java.util.Collection<? extends Player> online = Bukkit.getOnlinePlayers();
                 if (!online.isEmpty()) {
@@ -537,6 +549,29 @@ public class TaxEngine {
             default:
                 break;
         }
+    }
+
+    private void payTaxAccount(double amount) {
+        if (!taxAccount.isActive()) {
+            return;
+        }
+        OfflinePlayer target = taxAccount.recipient();
+        String name = taxAccount.name();
+        // Still paid: some economies keep accounts that no player owns.
+        if (config.getSinkTargetUuid() == null && !warnedUnknownAccount && !target.isOnline() && !target.hasPlayedBefore()) {
+            warnedUnknownAccount = true;
+            logger.warning("[EzTax] No player called '" + name + "' has joined this server. Check tax-sink.target-player.");
+        }
+        if (!economy.hasAccount(target)) {
+            economy.createPlayerAccount(target);
+        }
+        EconomyResponse response = economy.depositPlayer(target, amount);
+        if (response == null || !response.transactionSuccess()) {
+            logger.warning(String.format(Locale.US, "[EzTax] Could not pay %.2f to the tax account %s (%s); the money was removed.",
+                    amount, name, response == null ? "no response" : response.errorMessage));
+            return;
+        }
+        debug(String.format(Locale.US, "Tax sink PLAYER: deposited %.2f to %s", amount, name));
     }
 
     private double roundCurrency(double amount) {

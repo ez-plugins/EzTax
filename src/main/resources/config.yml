@@ -97,6 +97,9 @@ notifications:
 tax-sink:
   destination: burn
   target-player: ""   # player name; used when destination=player
+  # Written by /tax account set so the account follows a name change. Leave empty when editing by hand.
+  target-uuid: ""
+  target-uuid-name: ""
   command: ""         # console command; used when destination=command (e.g. "give %player% diamond 1")
 
 # Storage configuration for persisted statistics (default: YML)

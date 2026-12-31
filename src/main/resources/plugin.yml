@@ -9,11 +9,11 @@ softdepend: [Vault, EzEconomy, EzSeasons, Essentials, PlaceholderAPI]
 commands:
   eztax:
     description: "EzTax main command"
-    usage: /eztax <help|stats|sinks|reload|runwealthtax|runtaxpayment|preview|preset|settaxrate|transactiontax|exempt|unexempt|exemptions|check|pay|payfine|show|fines|history>
+    usage: /eztax <help|stats|sinks|reload|runwealthtax|runtaxpayment|preview|preset|account|settaxrate|transactiontax|exempt|unexempt|exemptions|check|pay|payfine|show|fines|history>
     permission: eztax.command.use
   tax:
     description: "Alias for /eztax"
-    usage: /tax <help|stats|sinks|reload|runwealthtax|runtaxpayment|preview|preset|settaxrate|transactiontax|exempt|unexempt|exemptions|check|pay|payfine|show|fines|history>
+    usage: /tax <help|stats|sinks|reload|runwealthtax|runtaxpayment|preview|preset|account|settaxrate|transactiontax|exempt|unexempt|exemptions|check|pay|payfine|show|fines|history>
     permission: eztax.command.use
   exempt:
     description: Exempt player from taxes (admin)
@@ -42,6 +42,9 @@ permissions:
     default: op
   eztax.command.runtaxpayment:
     description: Allows triggering tax payment runs.
+    default: op
+  eztax.command.account:
+    description: Allows choosing the account that collected tax is paid into.
     default: op
   eztax.command.preset:
     description: Allows replacing the tax rules with a ready-made setup.

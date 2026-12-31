@@ -60,6 +60,7 @@ public class TaxConfig {
     // Sink destination
     private String sinkDestination;
     private String sinkTargetPlayer;
+    private java.util.UUID sinkTargetUuid;
     private String sinkCommand;
 
     // Storage configuration
@@ -158,8 +159,10 @@ public class TaxConfig {
         this.broadcastMinimumTotal = Math.max(0.0D, config.getDouble("notifications.broadcast.minimum-total", 0.0D));
 
         // Sink destination
-        this.sinkDestination = config.getString("tax-sink.destination", "burn").toLowerCase();
+        // The destination is assigned last, so a concurrent payment never sees it without its target.
         this.sinkTargetPlayer = config.getString("tax-sink.target-player", "");
+        this.sinkTargetUuid = parseTargetUuid(config);
+        this.sinkDestination = config.getString("tax-sink.destination", "burn").toLowerCase();
         this.sinkCommand = config.getString("tax-sink.command", "");
 
         // Storage configuration
@@ -173,6 +176,20 @@ public class TaxConfig {
         this.mysqlTable = config.getString("storage.mysql.table", "eztax_stats");
     }
     
+    /** The UUID stored for {@code tax-sink.target-player}, or {@code null} when it belongs to another name. */
+    private java.util.UUID parseTargetUuid(FileConfiguration config) {
+        String uuid = config.getString("tax-sink.target-uuid", "");
+        if (uuid.isEmpty() || !config.getString("tax-sink.target-uuid-name", "").equalsIgnoreCase(sinkTargetPlayer)) {
+            return null;
+        }
+        try {
+            return java.util.UUID.fromString(uuid);
+        } catch (IllegalArgumentException e) {
+            plugin.getLogger().warning("Ignoring invalid 'tax-sink.target-uuid': " + uuid);
+            return null;
+        }
+    }
+
     public JavaPlugin getPlugin() {
         return plugin;
     }
@@ -459,6 +476,7 @@ public class TaxConfig {
 
     public String getSinkDestination() { return sinkDestination; }
     public String getSinkTargetPlayer() { return sinkTargetPlayer; }
+    public java.util.UUID getSinkTargetUuid() { return sinkTargetUuid; }
     public String getSinkCommand() { return sinkCommand; }
 
     public static class GroupTaxRates {

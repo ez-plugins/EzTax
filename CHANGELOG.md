@@ -7,7 +7,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [2.4.0] — Unreleased
 
+### Added
+- `/tax account [set <name>|disable]` (`eztax.command.account`, default op): pay collected tax into one
+  player's account from in game. It is a front end for `tax-sink.destination: player`; `set` also stores the
+  player's UUID, so the account follows a name change.
+
+### Changed
+- The tax account is no longer charged taxes or fees, since its money came straight back to it. Balances end
+  up the same; statistics, tax history and messages no longer count those charges.
+
 ### Fixed
+- A deposit into the tax account that the economy refuses is now logged instead of silently losing the money,
+  and a hand-configured name that never joined is warned about.
 - After `/tax reload` (or any other reload), plugins that had already looked up the Vault economy kept
   taxing with the old settings and could overwrite newer statistics. Only affected servers with
   `transaction-tax.capture-commands: false`.

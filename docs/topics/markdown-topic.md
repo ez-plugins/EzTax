@@ -61,6 +61,7 @@ Paper, Folia and forks, Spigot 1.21.1 – 26.4 • Java 21+ • Vault required �
 * **/tax reload** – Reload config (admin)
 * **/tax preview** – Show what the next runs would collect (admin)
 * **/tax preset <name> confirm** – Apply a ready-made tax setup (admin)
+* **/tax account set <name>** – Pay collected tax into one account; `/tax account disable` turns it off (admin)
 * **/tax sinks** – View configured tax sink destinations (admin)
 * **/tax runwealthtax** – Manually trigger a wealth tax cycle (admin/testing)
 * **/tax runtaxpayment** – Manually trigger a tax payment run (admin/testing)
@@ -83,6 +84,7 @@ Paper, Folia and forks, Spigot 1.21.1 – 26.4 • Java 21+ • Vault required �
 * eztax.command.reload – Reload config (default: op)
 * eztax.command.preview – Preview the next tax runs (default: op)
 * eztax.command.preset – Apply a tax preset (default: op)
+* eztax.command.account – Choose the tax account (default: op)
 * eztax.command.sinks – View tax sinks (default: op)
 * eztax.command.runwealthtax – Trigger wealth tax run (default: op)
 * eztax.command.runtaxpayment – Trigger tax payment run (default: op)
@@ -167,6 +169,10 @@ transaction-tax:
 * **Q: Does it support MySQL?**
 
 * A: Yes, EzTax can store statistics and tax history in MySQL with automatic schema migration.
+
+* **Q: What changed in 2.4.0?**
+
+* A: `/tax account` to pay collected tax into one account from in game, and a fix for plugins that kept using old tax settings after `/tax reload`.
 
 * **Q: What changed in 2.3.0?**
 

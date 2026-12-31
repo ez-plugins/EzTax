@@ -9,6 +9,8 @@ import com.skyblockexp.eztax.service.TaxEngine;
 import com.skyblockexp.eztax.config.Messages;
 import com.skyblockexp.eztax.MessageManager;
 import com.skyblockexp.eztax.command.autocomplete.EzTaxComplete;
+import com.skyblockexp.eztax.command.autocomplete.AccountComplete;
+import com.skyblockexp.eztax.command.subcommand.eztax.AccountSubcommand;
 import com.skyblockexp.eztax.command.autocomplete.ExemptComplete;
 import com.skyblockexp.eztax.command.autocomplete.TransactionTaxComplete;
 import com.skyblockexp.eztax.command.autocomplete.SetTaxRateComplete;
@@ -93,6 +95,7 @@ public class EzTaxExecute extends com.skyblockexp.eztax.command.CmdExecutor {
 
         registerSubcommand("reload", new ReloadSubcommand(plugin, messages));
         registerSubcommand("settaxrate", setTaxRateCmd);
+        registerSubcommand("account", new AccountSubcommand(plugin, config, messages));
         registerSubcommand("check", new CheckSubcommand(plugin, taxEngine, messages));
         registerSubcommand("preview", new PreviewSubcommand(plugin, config, taxEngine, messages));
         registerSubcommand("preset", new PresetSubcommand(plugin, messages));
@@ -110,6 +113,7 @@ public class EzTaxExecute extends com.skyblockexp.eztax.command.CmdExecutor {
         registerSubcommand("history", new HistorySubcommand(plugin, taxEngine, taxHistoryRepository, trackedPlayerRepository, messages));
 
         registerAutocomplete("", new EzTaxComplete());
+        registerAutocomplete("account", new AccountComplete());
         registerAutocomplete("preset", new PresetComplete());
         registerAutocomplete("exempt", new ExemptComplete());
         registerAutocomplete("transactiontax", new TransactionTaxComplete());
@@ -145,7 +149,9 @@ public class EzTaxExecute extends com.skyblockexp.eztax.command.CmdExecutor {
                 || sender.hasPermission("eztax.command.runwealthtax")
                 || sender.hasPermission("eztax.command.runtaxpayment")
                 || sender.hasPermission("eztax.command.preview")
-                || sender.hasPermission("eztax.command.preset")) {
+                || sender.hasPermission("eztax.command.preset")
+                || sender.hasPermission("eztax.command.account")) {
+                messageManager.send(sender, "help-line", Placeholder.parsed("command", "/eztax account [set <player>|disable]"), Placeholder.parsed("description", "Pay collected tax into an account"));
                 messageManager.send(sender, "help-line", Placeholder.parsed("command", "/eztax preview"), Placeholder.parsed("description", "Show what the next runs would collect"));
                 messageManager.send(sender, "help-line", Placeholder.parsed("command", "/eztax preset [name]"), Placeholder.parsed("description", "Apply a ready-made tax setup"));
                 messageManager.send(sender, "help-line", Placeholder.parsed("command", "/eztax settaxrate <rate> [group]"), Placeholder.parsed("description", "Set tax rate"));

@@ -107,6 +107,7 @@ See [docs/config/tax-sink.md](config/tax-sink.md) for full documentation.
 |---|---|---|---|
 | `tax-sink.destination` | string | `burn` | `burn` / `player` / `pool` / `command` |
 | `tax-sink.target-player` | string | `""` | Player name — used with `destination: player` |
+| `tax-sink.target-uuid`, `tax-sink.target-uuid-name` | string | `""` | Written by `/tax account set`; leave empty when editing by hand |
 | `tax-sink.command` | string | `""` | Console command with `%amount%` placeholder — used with `destination: command` |
 
 ---

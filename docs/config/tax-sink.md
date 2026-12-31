@@ -40,6 +40,8 @@ instead. This applies to all tax types: transaction, wealth, inactivity, and dea
 tax-sink:
   destination: burn   # burn | player | pool | command
   target-player: ""   # player name (used when destination=player)
+  target-uuid: ""     # written by /tax account set
+  target-uuid-name: ""
   command: ""         # console command (used when destination=command)
 ```
 
@@ -72,6 +74,27 @@ tax-sink:
 
 > **Note:** The `target-player` must be a valid player name. Offline players are supported
 > (their balance is updated even when not online).
+
+#### In game
+
+| Command | Result |
+|---|---|
+| `/tax account` | Show the current tax account or destination |
+| `/tax account set <name>` | Pay collected tax to a player who has joined the server before |
+| `/tax account disable` | Go back to `burn`; `pool` and `command` are left as they are |
+
+These need `eztax.command.account` (default op) and change only the `tax-sink` keys in `config.yml`, without a
+reload. `set` also stores the player's UUID, so the account follows a name change. When you edit
+`target-player` by hand, the stored UUID no longer matches and is ignored.
+
+#### What applies to the tax account
+
+* It is not charged taxes or fees, because the money would come straight back. With `apply-on-deposit` the
+  recipient bears the transaction tax, so payments *from* the account are still taxed. An admin who uses their
+  own account is therefore effectively tax-free.
+* Only EzEconomy's default currency reaches it; tax in other currencies is removed.
+* If the economy refuses the deposit, the amount is removed and a warning is logged.
+* `/tax stats` still counts the money as removed.
 
 ---
 

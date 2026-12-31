@@ -45,6 +45,7 @@ Restricted to operators (`default: op`).
 |---|---|
 | `eztax.command.reload` | Use `/tax reload` — reload configuration |
 | `eztax.command.sinks` | Use `/tax sinks` — view sink destinations |
+| `eztax.command.account` | Use `/tax account` — choose the account that collected tax is paid into |
 | `eztax.command.preset` | Use `/tax preset` — replace the tax rules with a ready-made setup |
 | `eztax.command.preview` | Use `/tax preview` — see what the next runs would collect |
 | `eztax.command.runtaxpayment` | Use `/tax runtaxpayment` — force a tax run |
