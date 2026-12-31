@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
-## [2.4.0] — Unreleased
+## [2.4.0] — 2026-12-31
 
 ### Added
 - `/tax account [set <name>|disable]` (`eztax.command.account`, default op): pay collected tax into one
