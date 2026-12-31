@@ -322,7 +322,7 @@ public class TaxEngine {
         if (fee <= 0) {
             return;
         }
-        collect(player, fee, TaxSink.DEATH, true);
+        collect(player, TaxReductions.apply(player.getUniqueId(), fee), TaxSink.DEATH, true);
     }
 
     /** Takes whatever the player already paid in advance off {@code amount} and returns what is left to collect. */
@@ -381,10 +381,10 @@ public class TaxEngine {
         }
         
         java.util.List<Object> brackets = config.getWealthTaxBrackets();
-        if (brackets != null && !brackets.isEmpty()) {
-            return calculateProgressiveTax(taxableAmount, brackets, taxPercent, "wealth");
-        }
-        return roundCurrency(taxableAmount * (taxPercent / 100.0D));
+        double tax = brackets != null && !brackets.isEmpty()
+                ? calculateProgressiveTax(taxableAmount, brackets, taxPercent, "wealth")
+                : roundCurrency(taxableAmount * (taxPercent / 100.0D));
+        return TaxReductions.apply(player.getUniqueId(), tax);
     }
 
     /** What the player would be charged by the next inactivity fee run, ignoring prepayments. */
@@ -465,7 +465,7 @@ public class TaxEngine {
         }
         
         if (!config.isGroupTaxesEnabled() || player == null) {
-            return calculateTransactionTax(withdrawalAmount);
+            return TaxReductions.apply(player.getUniqueId(), calculateTransactionTax(withdrawalAmount));
         }
         
         String group = vaultHook.getPrimaryGroup(player);
@@ -479,7 +479,7 @@ public class TaxEngine {
         
         double percentFee = withdrawalAmount * (taxPercent / 100.0D);
         double tax = Math.max(percentFee, config.getTransactionTaxMinimumFee());
-        return roundCurrency(tax);
+        return TaxReductions.apply(player.getUniqueId(), roundCurrency(tax));
     }
 
     /**
