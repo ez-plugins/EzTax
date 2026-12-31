@@ -13,6 +13,7 @@ public class EzTaxComplete implements Autocomplete {
         if (args == null || args.length == 0) return res;
         if (args.length == 1) {
             if (sender.hasPermission("eztax.command.help") || true) res.add("help");
+            if (sender.hasPermission("eztax.command.summary")) res.add("summary");
             if (sender.hasPermission("eztax.command.stats")) res.add("stats");
             if (sender.hasPermission("eztax.command.sinks")) res.add("sinks");
             if (sender.hasPermission("eztax.command.reload")) res.add("reload");

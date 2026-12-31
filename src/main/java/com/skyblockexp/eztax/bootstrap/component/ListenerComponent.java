@@ -21,6 +21,8 @@ public class ListenerComponent implements Component {
     public void start() {
         com.skyblockexp.eztax.registry.ListenerRegistry registry = new com.skyblockexp.eztax.registry.ListenerRegistry(plugin, taxConfig, taxEngine);
         registry.registerListeners();
+        org.bukkit.Bukkit.getPluginManager().registerEvents(new com.skyblockexp.eztax.listener.OfflineSummaryListener(
+                plugin, taxConfig, taxEngine, taxEngine.getOfflineTaxLog()), plugin);
         // Also register GUI listeners here to match previous behavior
         org.bukkit.Bukkit.getPluginManager().registerEvents(new com.skyblockexp.eztax.gui.listener.TaxGUIListener(), plugin);
         org.bukkit.Bukkit.getPluginManager().registerEvents(new com.skyblockexp.eztax.gui.listener.PayGUIListener(), plugin);

@@ -27,6 +27,7 @@ import com.skyblockexp.eztax.command.subcommand.eztax.PayFineSubcommand;
 import com.skyblockexp.eztax.command.subcommand.eztax.ShowTaxSubcommand;
 import com.skyblockexp.eztax.command.subcommand.eztax.ShowFinesSubcommand;
 import com.skyblockexp.eztax.command.subcommand.eztax.StatsSubcommand;
+import com.skyblockexp.eztax.command.subcommand.eztax.SummarySubcommand;
 import com.skyblockexp.eztax.command.subcommand.eztax.SinksSubcommand;
 import com.skyblockexp.eztax.command.subcommand.exempt.ExemptSubcommand;
 import com.skyblockexp.eztax.command.subcommand.exempt.UnexemptSubcommand;
@@ -96,6 +97,7 @@ public class EzTaxExecute extends com.skyblockexp.eztax.command.CmdExecutor {
         registerSubcommand("reload", new ReloadSubcommand(plugin, messages));
         registerSubcommand("settaxrate", setTaxRateCmd);
         registerSubcommand("account", new AccountSubcommand(plugin, config, messages));
+        registerSubcommand("summary", new SummarySubcommand(plugin, taxEngine, messages));
         registerSubcommand("check", new CheckSubcommand(plugin, taxEngine, messages));
         registerSubcommand("preview", new PreviewSubcommand(plugin, config, taxEngine, messages));
         registerSubcommand("preset", new PresetSubcommand(plugin, messages));
@@ -138,6 +140,7 @@ public class EzTaxExecute extends com.skyblockexp.eztax.command.CmdExecutor {
         messageManager.send(sender, "help-line", Placeholder.parsed("command", "/eztax sinks"), Placeholder.parsed("description", "View tax breakdowns"));
         messageManager.send(sender, "help-line", Placeholder.parsed("command", "/eztax reload"), Placeholder.parsed("description", "Reload configuration"));
         messageManager.send(sender, "help-line", Placeholder.parsed("command", "/eztax runwealthtax"), Placeholder.parsed("description", "Run wealth tax manually"));
+        messageManager.send(sender, "help-line", Placeholder.parsed("command", "/eztax summary"), Placeholder.parsed("description", "Show what was taxed while you were away"));
         if (messageManager != null) {
             if (sender.hasPermission("eztax.command.settaxrate")
                 || sender.hasPermission("eztax.command.exempt")

@@ -152,6 +152,7 @@ public class TaxConfig {
         this.moneySymbol = config.getString("money-format.symbol", "");
 
         this.notifyPlayers = config.getBoolean("notifications.player-message", true);
+        this.offlineSummaryEnabled = config.getBoolean("notifications.offline-summary", true);
         this.warningsEnabled = config.getBoolean("notifications.warnings.enabled", true);
         this.warningsBroadcast = config.getBoolean("notifications.warnings.broadcast", false);
         this.warningsOnJoin = config.getBoolean("notifications.warnings.on-join", true);
@@ -514,6 +515,12 @@ public class TaxConfig {
         public double getPercent() {
             return percent;
         }
+    }
+
+    private volatile boolean offlineSummaryEnabled = true;
+
+    public boolean isOfflineSummaryEnabled() {
+        return offlineSummaryEnabled;
     }
 
     private volatile boolean shortMoney;

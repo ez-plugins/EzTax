@@ -77,6 +77,8 @@ money-format:
 notifications:
   # Tell a player in chat when a tax or fee was taken from them while they are online.
   player-message: true
+  # On join, tell a player what was taken while they were offline. /tax summary shows it again.
+  offline-summary: true
   # Warn players before the next wealth tax run. Only players who would actually be charged
   # get a message, and it includes the amount they should expect.
   warnings:

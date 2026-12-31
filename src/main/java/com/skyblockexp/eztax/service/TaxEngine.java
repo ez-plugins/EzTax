@@ -45,6 +45,16 @@ public class TaxEngine {
         this.prepaymentService = prepaymentService;
     }
 
+    private OfflineTaxLog offlineTaxLog;
+
+    public void setOfflineTaxLog(OfflineTaxLog offlineTaxLog) {
+        this.offlineTaxLog = offlineTaxLog;
+    }
+
+    public OfflineTaxLog getOfflineTaxLog() {
+        return offlineTaxLog;
+    }
+
     public void setCollectionListener(TaxCollectionListener collectionListener) {
         this.collectionListener = collectionListener;
     }
@@ -223,11 +233,29 @@ public class TaxEngine {
         statsService.recordTax(TaxSink.TRANSACTION, amount);
         // The tax was already withdrawn from the player; route it to the configured sink.
         distributeTax(amount);
+        noteIfOffline(playerName, amount);
         debug(String.format(Locale.US, "Transaction tax recorded for %s: %.2f", playerName, amount));
     }
 
     public void recordTransactionTax(UUID playerId, double amount) {
         recordTransactionTax(playerId.toString(), amount);
+    }
+
+    /** {@code who} is a UUID or, for the Vault calls that only pass one, a player name. */
+    @SuppressWarnings("deprecation")
+    private void noteIfOffline(String who, double amount) {
+        if (offlineTaxLog == null || who == null || Bukkit.getPlayerExact(who) != null) {
+            return;
+        }
+        OfflinePlayer player;
+        try {
+            player = Bukkit.getOfflinePlayer(UUID.fromString(who));
+        } catch (IllegalArgumentException notAnId) {
+            player = Bukkit.getOfflinePlayer(who);
+        }
+        if (!player.isOnline()) {
+            offlineTaxLog.record(player.getUniqueId(), TaxSink.TRANSACTION, amount);
+        }
     }
 
     public void applyWealthTax(OfflinePlayer player) {
@@ -489,6 +517,9 @@ public class TaxEngine {
             }
         }
         distributeTax(amount);
+        if (offlineTaxLog != null && !player.isOnline()) {
+            offlineTaxLog.record(player.getUniqueId(), sink, amount);
+        }
         debug(String.format(Locale.US, "%s tax applied to %s: %.2f", sink.name(), player.getUniqueId(), amount));
         if (notify && collectionListener != null) {
             try {
