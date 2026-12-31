@@ -13,6 +13,7 @@ public class EzTaxComplete implements Autocomplete {
         if (args == null || args.length == 0) return res;
         if (args.length == 1) {
             if (sender.hasPermission("eztax.command.help") || true) res.add("help");
+            if (sender.hasPermission("eztax.command.summary")) res.add("summary");
             if (sender.hasPermission("eztax.command.stats")) res.add("stats");
             if (sender.hasPermission("eztax.command.sinks")) res.add("sinks");
             if (sender.hasPermission("eztax.command.reload")) res.add("reload");
@@ -21,6 +22,7 @@ public class EzTaxComplete implements Autocomplete {
             if (sender.hasPermission("eztax.command.transactiontax.view") || sender.hasPermission("eztax.command.transactiontax.manage")) res.add("transactiontax");
             if (sender.hasPermission("eztax.command.preview")) res.add("preview");
             if (sender.hasPermission("eztax.command.preset")) res.add("preset");
+            if (sender.hasPermission("eztax.command.account")) res.add("account");
             if (sender.hasPermission("eztax.command.settaxrate")) res.add("settaxrate");
             if (sender.hasPermission("eztax.command.exempt")) res.add("exempt");
             if (sender.hasPermission("eztax.command.unexempt")) res.add("unexempt");

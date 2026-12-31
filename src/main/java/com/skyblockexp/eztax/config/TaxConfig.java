@@ -60,6 +60,7 @@ public class TaxConfig {
     // Sink destination
     private String sinkDestination;
     private String sinkTargetPlayer;
+    private java.util.UUID sinkTargetUuid;
     private String sinkCommand;
 
     // Storage configuration
@@ -112,6 +113,7 @@ public class TaxConfig {
         this.wealthTaxEnabled = config.getBoolean("wealth-tax.enabled", false);
         this.wealthTaxThreshold = config.getDouble("wealth-tax.threshold", 0.0D);
         this.wealthTaxPercent = config.getDouble("wealth-tax.percentage", 0.0D);
+        this.wealthTaxIncludeBanks = config.getBoolean("wealth-tax.include-banks", false);
         this.wealthTaxInterval = TaxInterval.fromString(config.getString("wealth-tax.interval", "DAILY"));
         ParsedBrackets wealth = parseBrackets(config, "wealth-tax.brackets");
         this.wealthTaxBrackets = wealth.brackets;
@@ -147,8 +149,25 @@ public class TaxConfig {
         }
 
         this.treasuryEnabled = config.getBoolean("server-treasury.enabled", true);
+        this.shortMoney = "short".equalsIgnoreCase(config.getString("money-format.style", "economy"));
+        this.moneySymbol = config.getString("money-format.symbol", "");
 
         this.notifyPlayers = config.getBoolean("notifications.player-message", true);
+        this.offlineSummaryEnabled = config.getBoolean("notifications.offline-summary", true);
+        this.alertSeconds = Math.max(1, config.getInt("notifications.alerts.seconds", 5));
+        java.util.Set<String> displays = new java.util.LinkedHashSet<>();
+        for (String display : config.getStringList("notifications.alerts.displays")) {
+            String name = display.trim().toLowerCase(java.util.Locale.ROOT).replace("_", "").replace("-", "");
+            if (name.equals("bossbar") || name.equals("title") || name.equals("actionbar")) {
+                displays.add(name);
+            } else {
+                plugin.getLogger().warning("Unknown alert display '" + display + "'. Use bossbar, title or actionbar.");
+            }
+        }
+        this.alertDisplays = java.util.Collections.unmodifiableSet(displays);
+        if (!displays.isEmpty() && plugin.getServer().getPluginManager().getPlugin("EzCountdown") == null) {
+            plugin.getLogger().warning("notifications.alerts.displays needs the EzCountdown plugin, which is not installed.");
+        }
         this.warningsEnabled = config.getBoolean("notifications.warnings.enabled", true);
         this.warningsBroadcast = config.getBoolean("notifications.warnings.broadcast", false);
         this.warningsOnJoin = config.getBoolean("notifications.warnings.on-join", true);
@@ -158,8 +177,11 @@ public class TaxConfig {
         this.broadcastMinimumTotal = Math.max(0.0D, config.getDouble("notifications.broadcast.minimum-total", 0.0D));
 
         // Sink destination
-        this.sinkDestination = config.getString("tax-sink.destination", "burn").toLowerCase();
+        // The destination is assigned last, so a concurrent payment never sees it without its target.
         this.sinkTargetPlayer = config.getString("tax-sink.target-player", "");
+        this.sinkTargetUuid = parseTargetUuid(config);
+        this.sinkTargetBank = config.getString("tax-sink.target-bank", "").trim();
+        this.sinkDestination = config.getString("tax-sink.destination", "burn").toLowerCase();
         this.sinkCommand = config.getString("tax-sink.command", "");
 
         // Storage configuration
@@ -173,6 +195,20 @@ public class TaxConfig {
         this.mysqlTable = config.getString("storage.mysql.table", "eztax_stats");
     }
     
+    /** The UUID stored for {@code tax-sink.target-player}, or {@code null} when it belongs to another name. */
+    private java.util.UUID parseTargetUuid(FileConfiguration config) {
+        String uuid = config.getString("tax-sink.target-uuid", "");
+        if (uuid.isEmpty() || !config.getString("tax-sink.target-uuid-name", "").equalsIgnoreCase(sinkTargetPlayer)) {
+            return null;
+        }
+        try {
+            return java.util.UUID.fromString(uuid);
+        } catch (IllegalArgumentException e) {
+            plugin.getLogger().warning("Ignoring invalid 'tax-sink.target-uuid': " + uuid);
+            return null;
+        }
+    }
+
     public JavaPlugin getPlugin() {
         return plugin;
     }
@@ -459,6 +495,7 @@ public class TaxConfig {
 
     public String getSinkDestination() { return sinkDestination; }
     public String getSinkTargetPlayer() { return sinkTargetPlayer; }
+    public java.util.UUID getSinkTargetUuid() { return sinkTargetUuid; }
     public String getSinkCommand() { return sinkCommand; }
 
     public static class GroupTaxRates {
@@ -494,5 +531,48 @@ public class TaxConfig {
         public double getPercent() {
             return percent;
         }
+    }
+
+    private volatile boolean offlineSummaryEnabled = true;
+
+    public boolean isOfflineSummaryEnabled() {
+        return offlineSummaryEnabled;
+    }
+
+    private volatile java.util.Set<String> alertDisplays = java.util.Set.of();
+    private volatile int alertSeconds = 5;
+
+    public java.util.Set<String> getAlertDisplays() {
+        return alertDisplays;
+    }
+
+    public int getAlertSeconds() {
+        return alertSeconds;
+    }
+
+    private volatile boolean wealthTaxIncludeBanks;
+    private volatile String sinkTargetBank = "";
+
+    public boolean isWealthTaxIncludeBanks() {
+        return wealthTaxIncludeBanks;
+    }
+
+    public String getSinkTargetBank() {
+        return sinkTargetBank;
+    }
+
+    private volatile boolean shortMoney;
+    private volatile String moneySymbol = "";
+
+    /** {@code true} for {@code money-format.style: short}: EzTax writes 1.25K instead of asking the economy. */
+    public boolean isShortMoney() {
+        return shortMoney;
+    }
+
+    /** An amount for screens that show a bare number: {@code 1250.00}, or {@code $1.25K} in the short style. */
+    public String formatAmount(double amount) {
+        return shortMoney
+                ? moneySymbol + com.skyblockexp.eztax.util.MoneyFormat.compact(amount)
+                : String.format(java.util.Locale.US, "%.2f", amount);
     }
 }

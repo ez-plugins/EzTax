@@ -34,6 +34,7 @@ Granted to regular players by default (`default: true`).
 | `eztax.command.showtax` | Use `/tax show` — detailed tax breakdown |
 | `eztax.command.showfines` | Use `/tax fines` — detailed fines breakdown |
 | `eztax.command.stats` | Use `/tax stats` — server tax statistics |
+| `eztax.command.summary` | Use `/tax summary` — what was taxed while offline |
 
 ---
 
@@ -45,6 +46,7 @@ Restricted to operators (`default: op`).
 |---|---|
 | `eztax.command.reload` | Use `/tax reload` — reload configuration |
 | `eztax.command.sinks` | Use `/tax sinks` — view sink destinations |
+| `eztax.command.account` | Use `/tax account` — choose the account that collected tax is paid into |
 | `eztax.command.preset` | Use `/tax preset` — replace the tax rules with a ready-made setup |
 | `eztax.command.preview` | Use `/tax preview` — see what the next runs would collect |
 | `eztax.command.runtaxpayment` | Use `/tax runtaxpayment` — force a tax run |
@@ -54,17 +56,28 @@ Restricted to operators (`default: op`).
 
 ## Exemption
 
-Players with the `eztax.exempt` permission are excluded from all taxes and fees.
+Players with the `eztax.exempt` permission are excluded from all taxes and fees. Nobody has it by default,
+operators included. You can also exempt a single player with `/tax exempt <player>`.
 
 | Permission | Description |
 |---|---|
 | `eztax.exempt` | Exempt this player from all EzTax taxes and fees |
 
+Offline players have no permissions in Bukkit, so EzTax remembers who had `eztax.exempt` when they were last
+online:
+
+- A player given the permission while offline is taxed until they next join.
+- A player who loses it while offline stays exempt until they next join. For a rank that expires, this means a
+  player who never returns is never charged the inactivity fee.
+- `/tax exemptions` lists only players added with `/tax exempt`, and `/tax unexempt` does not override the
+  permission.
+
 ---
 
 ## Tips
 
-- Grant `eztax.*` to admins for full access.
+- Grant `eztax.*` to admins for full access. With permission plugins that expand wildcards, such as
+  LuckPerms, this includes `eztax.exempt`, so set `eztax.exempt` to `false` for admins who should still pay.
 - To exempt a rank from specific taxes only, customise the config group rates to `0` instead of
   using the exemption permission.
 

@@ -33,7 +33,7 @@ public class UnexemptSubcommand implements Subcommand {
         @SuppressWarnings("deprecation")
         OfflinePlayer player = Bukkit.getOfflinePlayer(args[1]);
 
-        if (!exemptionService.isExempt(player.getUniqueId())) {
+        if (!exemptionService.isListed(player.getUniqueId())) {
             messageManager.send(sender, "not-exempt", Placeholder.parsed("player", player.getName()));
             return true;
         }

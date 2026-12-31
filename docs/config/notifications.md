@@ -30,6 +30,10 @@ configured under `notifications:` in `config.yml`. The texts are in `messages.ym
 ```yaml
 notifications:
   player-message: true
+  offline-summary: true
+  alerts:
+    displays: []
+    seconds: 5
   warnings:
     enabled: true
     lead-times: [3600, 300, 60]
@@ -48,6 +52,9 @@ notifications:
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `notifications.player-message` | boolean | `true` | Message a player when a wealth tax, inactivity fee or death fee is taken from them while they are online |
+| `notifications.offline-summary` | boolean | `true` | Show on join what was taken while the player was offline |
+| `notifications.alerts.displays` | list | `[]` | Also show collections and warnings as `bossbar`, `title` or `actionbar`. Needs [EzCountdown](https://modrinth.com/plugin/ezcountdown) |
+| `notifications.alerts.seconds` | integer | `5` | How long an alert stays on screen |
 | `notifications.warnings.enabled` | boolean | `true` | Warn before each wealth tax run |
 | `notifications.warnings.lead-times` | list of seconds | `[3600, 300, 60]` | How long before the run to warn. Entries not shorter than the wealth tax interval are ignored |
 | `notifications.warnings.broadcast` | boolean | `false` | Also announce the run to everyone, without amounts |
@@ -55,6 +62,14 @@ notifications:
 | `notifications.broadcast.wealth-tax` | boolean | `false` | Broadcast a summary after each scheduled wealth tax run |
 | `notifications.broadcast.inactivity-fee` | boolean | `false` | Broadcast a summary after each scheduled inactivity fee run |
 | `notifications.broadcast.minimum-total` | double | `0` | Skip a summary when less than this was collected in total |
+
+---
+
+## While you were away
+
+Taxes and fees taken from a player who is offline are added up in `offline-taxes.yml`. When the player joins
+they see the totals per kind, and `/tax summary` shows the last one again. Unlike `/tax history`, this works
+without MySQL.
 
 ---
 

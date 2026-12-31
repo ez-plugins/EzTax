@@ -60,6 +60,13 @@ public class PluginBootstrap {
 
             registerPlaceholders();
 
+            org.bukkit.plugin.Plugin ezBoost = plugin.getServer().getPluginManager().getPlugin("EzBoost");
+            if (ezBoost != null) {
+                com.skyblockexp.eztax.integration.EzBoostHook.register(plugin, ezBoost);
+                plugin.getServer().getPluginManager().registerEvents(
+                        new com.skyblockexp.eztax.listener.TaxReductionListener(), plugin);
+            }
+
             // Only touch the integration when EzSeasons is installed: its API classes come from that plugin.
             if (plugin.getServer().getPluginManager().getPlugin("EzSeasons") != null) {
                 try {

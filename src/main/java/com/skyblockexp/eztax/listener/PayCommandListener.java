@@ -99,7 +99,7 @@ public class PayCommandListener implements Listener {
 
         // Decide where to apply tax: withdraw preferred, else deposit
         if (config.isTransactionTaxApplyOnWithdraw()) {
-            double tax = taxEngine.calculateTransactionTaxForPlayer(sender, amount);
+            double tax = taxEngine.isTaxAccount(sender) ? 0.0 : taxEngine.calculateTransactionTaxForPlayer(sender, amount);
             double total = amount + tax;
             EconomyResponse resp = econ.withdrawPlayer(sender, total);
             if (!resp.transactionSuccess()) {
@@ -124,7 +124,9 @@ public class PayCommandListener implements Listener {
                 event.setCancelled(true);
                 return;
             }
-            double tax = taxEngine.calculateTransactionTaxForPlayer(sender, amount);
+            // The recipient gets less, so it is the recipient who bears this tax.
+            double tax = taxEngine.isTaxAccount(target) || taxEngine.isExempt(target.getUniqueId())
+                    ? 0.0 : taxEngine.calculateTransactionTaxForPlayer(sender, amount);
             double net = amount - tax;
             if (net <= 0) {
                 sender.sendMessage("Payment amount too small after tax.");

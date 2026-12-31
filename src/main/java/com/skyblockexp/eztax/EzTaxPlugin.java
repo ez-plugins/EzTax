@@ -12,6 +12,17 @@ public class EzTaxPlugin extends JavaPlugin {
     private PluginBootstrap bootstrap;
     private PluginScheduler pluginScheduler;
 
+    /** The taxed Vault economy, kept across reloads. Typed as Object because Vault is optional. */
+    private Object economyWrapper;
+
+    public Object getEconomyWrapper() {
+        return economyWrapper;
+    }
+
+    public void setEconomyWrapper(Object economyWrapper) {
+        this.economyWrapper = economyWrapper;
+    }
+
     @Override
     public void onEnable() {
         pluginScheduler = new PluginScheduler(this);
@@ -47,6 +58,12 @@ public class EzTaxPlugin extends JavaPlugin {
 
     public TaxEngine getTaxEngine() {
         return bootstrap != null ? (bootstrap.getTaxEngineComponent() != null ? bootstrap.getTaxEngineComponent().getTaxEngine() : null) : null;
+    }
+
+    /** An amount as screens without the economy's own formatting show it; see {@code money-format}. */
+    public String formatAmount(double amount) {
+        com.skyblockexp.eztax.config.TaxConfig taxConfig = bootstrap != null ? bootstrap.getTaxConfig() : null;
+        return taxConfig != null ? taxConfig.formatAmount(amount) : String.format(java.util.Locale.US, "%.2f", amount);
     }
 
     private void registerListeners() {

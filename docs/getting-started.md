@@ -114,7 +114,7 @@ config keys to add manually.
 | **2.0.x** (legacy) | 1.21.4 and later | 26.1 |
 | **1.x** (legacy) | 1.20.x and earlier | — |
 
-EzTax 2.3.0 runs on Paper 1.21.1 and later, including 26.4, with Java 21 or newer (26.x servers need Java 25).
+EzTax 2.4.0 runs on Paper 1.21.1 and later, including 26.4, with Java 21 or newer (26.x servers need Java 25).
 It no longer requires the Paper 26.x platform versioning introduced in 1.21.4.
 
 EzTax 1.x will continue to receive critical bug fixes but no new features.

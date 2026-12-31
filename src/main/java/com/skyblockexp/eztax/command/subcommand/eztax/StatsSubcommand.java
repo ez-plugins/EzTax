@@ -37,10 +37,10 @@ public class StatsSubcommand implements Subcommand {
         }
 
         messageManager.send(sender, "stats-header");
-        messageManager.send(sender, "stats-line", Placeholder.parsed("type", "Total"), Placeholder.parsed("amount", String.format(Locale.US, "%.2f", statsService.getTotalRemoved())));
-        messageManager.send(sender, "stats-line", Placeholder.parsed("type", "Daily"), Placeholder.parsed("amount", String.format(Locale.US, "%.2f", statsService.getDailyRemoved())));
-        messageManager.send(sender, "stats-line", Placeholder.parsed("type", "Weekly"), Placeholder.parsed("amount", String.format(Locale.US, "%.2f", statsService.getWeeklyRemoved())));
-        messageManager.send(sender, "stats-line", Placeholder.parsed("type", "Treasury"), Placeholder.parsed("amount", String.format(Locale.US, "%.2f", statsService.getTreasuryBalance())));
+        messageManager.send(sender, "stats-line", Placeholder.parsed("type", "Total"), Placeholder.parsed("amount", plugin.formatAmount(statsService.getTotalRemoved())));
+        messageManager.send(sender, "stats-line", Placeholder.parsed("type", "Daily"), Placeholder.parsed("amount", plugin.formatAmount(statsService.getDailyRemoved())));
+        messageManager.send(sender, "stats-line", Placeholder.parsed("type", "Weekly"), Placeholder.parsed("amount", plugin.formatAmount(statsService.getWeeklyRemoved())));
+        messageManager.send(sender, "stats-line", Placeholder.parsed("type", "Treasury"), Placeholder.parsed("amount", plugin.formatAmount(statsService.getTreasuryBalance())));
         return true;
     }
 }

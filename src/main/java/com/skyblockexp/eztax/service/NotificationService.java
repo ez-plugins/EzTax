@@ -5,6 +5,9 @@ import com.skyblockexp.eztax.MessageManager;
 import com.skyblockexp.eztax.config.TaxConfig;
 import com.skyblockexp.eztax.util.TimeFormat;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import com.skyblockexp.eztax.scheduler.PluginScheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -49,9 +52,6 @@ public class NotificationService implements TaxCollectionListener {
                 totals.amount += amount;
             }
         }
-        if (!config.isNotifyPlayers()) {
-            return;
-        }
         Player online = player.getPlayer();
         if (online == null || !online.isOnline()) {
             return;
@@ -70,7 +70,30 @@ public class NotificationService implements TaxCollectionListener {
             default:
                 return;
         }
-        messages().send(online, key, Placeholder.parsed("tax", engine.format(amount)));
+        TagResolver tax = Placeholder.parsed("tax", engine.format(amount));
+        if (config.isNotifyPlayers()) {
+            messages().send(online, key, tax);
+        }
+        alert(online, key, tax);
+    }
+
+    /** The same message on screen, for {@code notifications.alerts.displays}. */
+    private void alert(Player player, String key, TagResolver... placeholders) {
+        java.util.Set<String> displays = config.getAlertDisplays();
+        if (displays.isEmpty() || Bukkit.getPluginManager().getPlugin("EzCountdown") == null) {
+            return;
+        }
+        // '&' codes: EzCountdown reads the text as MiniMessage, which rejects the section sign.
+        String text = LegacyComponentSerializer.legacyAmpersand()
+                .serialize(new com.skyblockexp.eztax.config.Messages(plugin).message(key, placeholders));
+        // Collections also run off the server thread, which EzCountdown does not allow.
+        new PluginScheduler(plugin).runGlobal(() -> {
+            try {
+                com.skyblockexp.eztax.integration.EzCountdownAlerts.show(player, text, displays, config.getAlertSeconds());
+            } catch (Exception | LinkageError e) {
+                plugin.getLogger().warning("[EzTax] EzCountdown could not show a tax alert: " + e);
+            }
+        });
     }
 
     /** Start counting what a scheduled or manual run collects, for {@link #finishRun}. */
@@ -125,8 +148,10 @@ public class NotificationService implements TaxCollectionListener {
         if (amount <= 0) {
             return;
         }
-        messages.send(player, "wealth-tax-warning",
+        TagResolver[] details = {
                 Placeholder.parsed("amount", engine.format(amount)),
-                Placeholder.parsed("time", time));
+                Placeholder.parsed("time", time)};
+        messages.send(player, "wealth-tax-warning", details);
+        alert(player, "wealth-tax-warning", details);
     }
 }

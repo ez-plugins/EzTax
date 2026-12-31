@@ -34,7 +34,7 @@ public class SinksSubcommand implements Subcommand {
             var cfg = plugin.getGuiConfig().getConfig().getConfigurationSection("menus").getConfigurationSection("tax");
             String title = plugin.getGuiConfig().getTitle("tax", "EzTax - Tax Overview");
             int size = cfg.getInt("size", 27);
-            new com.skyblockexp.eztax.gui.menu.SinksGUI(statsService, title, size).open(p);
+            new com.skyblockexp.eztax.gui.menu.SinksGUI(plugin, statsService, title, size).open(p);
             return true;
         }
 
@@ -43,7 +43,7 @@ public class SinksSubcommand implements Subcommand {
         for (Map.Entry<TaxSink, Double> entry : sinks.entrySet()) {
             messageManager.send(sender, "sinks-line",
                     Placeholder.parsed("type", entry.getKey().name()),
-                    Placeholder.parsed("amount", String.format(Locale.US, "%.2f", entry.getValue())));
+                    Placeholder.parsed("amount", plugin.formatAmount(entry.getValue())));
         }
         return true;
     }

@@ -122,7 +122,7 @@ money to the configured `tax-sink.destination`:
 | Destination | Behaviour |
 |---|---|
 | `burn` | Nothing — money is already removed from the economy |
-| `player` | `economy.depositPlayer(target, amount)` |
+| `player` | `economy.depositPlayer(target, amount)`; `TaxAccount` resolves the target and excludes it from charges |
 | `pool` | Split `amount / onlinePlayers.size()` and deposit to each |
 | `command` | `Bukkit.dispatchCommand(console, cmd.replace("%amount%", ...))` |
 

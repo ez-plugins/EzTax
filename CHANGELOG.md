@@ -5,6 +5,39 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [2.4.0] — Unreleased
+
+### Added
+- `/tax account [set <name>|disable]` (`eztax.command.account`, default op): pay collected tax into one
+  player's account from in game. It is a front end for `tax-sink.destination: player`; `set` also stores the
+  player's UUID, so the account follows a name change.
+- Offline tax summary: on join, players see what was taken while they were away, and `/tax summary`
+  (`eztax.command.summary`, default everyone) shows it again. `notifications.offline-summary`.
+- Collections and wealth tax warnings as a boss bar, title or action bar through EzCountdown
+  (`notifications.alerts`, off by default).
+- Short money format (`1.25K`, `3M`, `7.5B`) with `money-format.style: short`.
+- `wealth-tax.include-banks`: count money in Vault banks the player owns, and take what the wallet cannot
+  cover from them. Off by default.
+- `tax-sink.destination: bank` with `tax-sink.target-bank`: pay collected tax into a Vault bank.
+- A `tax_reduction` boost effect for EzBoost: the amplifier is the percentage taken off the player's wealth,
+  transaction and death taxes while the boost is active.
+
+### Changed
+- The tax account is no longer charged taxes or fees, since its money came straight back to it. Balances end
+  up the same; statistics, tax history and messages no longer count those charges.
+
+### Fixed
+- A deposit into the tax account that the economy refuses is now logged instead of silently losing the money,
+  and a hand-configured name that never joined is warned about.
+- After `/tax reload` (or any other reload), plugins that had already looked up the Vault economy kept
+  taxing with the old settings and could overwrite newer statistics. Only affected servers with
+  `transaction-tax.capture-commands: false`.
+- The documented `eztax.exempt` permission did nothing. Players who have it are now left out of every tax and
+  fee. It is remembered from their last session so it also applies while they are offline. Nobody has it by
+  default, but a wildcard grant such as `eztax.*` can include it.
+- Players added with `/tax exempt` still paid transaction tax on payments made while they were offline, or by
+  plugins that pay by player name.
+
 ## [2.3.0] — 2026-12-27
 
 ### Added

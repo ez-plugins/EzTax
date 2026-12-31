@@ -57,4 +57,21 @@ public class EzEconomyPayIntegrationTest extends AbstractEzTaxTest {
         server.getPluginManager().callEvent(pay);
         assertEquals(0, pay.getFee().signum());
     }
+
+    @Test
+    public void theTaxAccountPaysNoFee_butPayingItIsTaxed() {
+        var bank = server.addPlayer("bank");
+        var other = server.addPlayer("other");
+        plugin.getConfig().set("tax-sink.destination", "player");
+        plugin.getConfig().set("tax-sink.target-player", "bank");
+        configure();
+
+        var fromBank = new PlayerPayPlayerEvent(bank.getUniqueId(), other.getUniqueId(), BigDecimal.valueOf(200), null);
+        server.getPluginManager().callEvent(fromBank);
+        var toBank = new PlayerPayPlayerEvent(other.getUniqueId(), bank.getUniqueId(), BigDecimal.valueOf(200), null);
+        server.getPluginManager().callEvent(toBank);
+
+        assertEquals(0, fromBank.getFee().signum());
+        assertEquals(20.0, toBank.getFee().doubleValue(), 0.001);
+    }
 }

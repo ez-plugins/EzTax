@@ -42,6 +42,7 @@ class EzEconomyPayListener implements Listener {
         pendingFees.remove(key);
         if (!config.isTransactionTaxEnabled() || !config.isTransactionTaxApplyOnWithdraw()) return;
         if (taxedByVaultWrapper(event.getCurrency())) return;
+        if (taxEngine.isTaxAccount(Bukkit.getOfflinePlayer(event.getSource()))) return;
 
         double tax = tax(event.getSource(), event.getAmount().doubleValue());
         if (tax <= 0) return;
@@ -73,7 +74,8 @@ class EzEconomyPayListener implements Listener {
     private void taxRecipient(UUID payer, UUID payee, double amount) {
         Economy economy = taxEngine.getEconomy();
         double tax = tax(payer, amount);
-        if (economy == null || tax <= 0 || tax >= amount) return;
+        if (economy == null || tax <= 0 || tax >= amount || taxEngine.isExempt(payee)) return;
+        if (taxEngine.isTaxAccount(Bukkit.getOfflinePlayer(payee))) return;
         boolean withdrawn = TaxedEconomy.withoutTax(() ->
                 economy.withdrawPlayer(Bukkit.getOfflinePlayer(payee), tax).transactionSuccess());
         if (withdrawn) taxEngine.recordTransactionTax(payee, tax);
@@ -81,9 +83,10 @@ class EzEconomyPayListener implements Listener {
 
     private double tax(UUID payer, double amount) {
         Player player = Bukkit.getPlayer(payer);
-        return player != null
-                ? taxEngine.calculateTransactionTaxForPlayer(player, amount)
-                : taxEngine.calculateTransactionTax(amount);
+        if (player != null) {
+            return taxEngine.calculateTransactionTaxForPlayer(player, amount);
+        }
+        return taxEngine.isExempt(payer) ? 0.0 : taxEngine.calculateTransactionTax(amount);
     }
 
     /** With EzEconomy's {@code pay.use_vault}, payments pass through our wrapper and are taxed there. */

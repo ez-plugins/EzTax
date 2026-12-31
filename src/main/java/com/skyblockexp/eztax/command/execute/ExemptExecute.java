@@ -34,7 +34,7 @@ public class ExemptExecute extends CmdExecutor {
             return true;
         }
 
-        if (exemptionService.isExempt(player.getUniqueId())) {
+        if (exemptionService.isListed(player.getUniqueId())) {
             messageManager.send(sender, "already-exempt", Placeholder.parsed("player", player.getName()));
             return true;
         }

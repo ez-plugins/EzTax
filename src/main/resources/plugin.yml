@@ -4,16 +4,16 @@ main: com.skyblockexp.eztax.EzTaxPlugin
 api-version: 1.19
 folia-supported: true
 description: Economy taxation and inflation control plugin.
-softdepend: [Vault, EzEconomy, EzSeasons, Essentials, PlaceholderAPI]
+softdepend: [Vault, EzEconomy, EzSeasons, Essentials, PlaceholderAPI, EzCountdown, EzBoost]
 
 commands:
   eztax:
     description: "EzTax main command"
-    usage: /eztax <help|stats|sinks|reload|runwealthtax|runtaxpayment|preview|preset|settaxrate|transactiontax|exempt|unexempt|exemptions|check|pay|payfine|show|fines|history>
+    usage: /eztax <help|summary|stats|sinks|reload|runwealthtax|runtaxpayment|preview|preset|account|settaxrate|transactiontax|exempt|unexempt|exemptions|check|pay|payfine|show|fines|history>
     permission: eztax.command.use
   tax:
     description: "Alias for /eztax"
-    usage: /tax <help|stats|sinks|reload|runwealthtax|runtaxpayment|preview|preset|settaxrate|transactiontax|exempt|unexempt|exemptions|check|pay|payfine|show|fines|history>
+    usage: /tax <help|summary|stats|sinks|reload|runwealthtax|runtaxpayment|preview|preset|account|settaxrate|transactiontax|exempt|unexempt|exemptions|check|pay|payfine|show|fines|history>
     permission: eztax.command.use
   exempt:
     description: Exempt player from taxes (admin)
@@ -43,6 +43,12 @@ permissions:
   eztax.command.runtaxpayment:
     description: Allows triggering tax payment runs.
     default: op
+  eztax.command.summary:
+    description: Allows viewing what was taxed while you were offline.
+    default: true
+  eztax.command.account:
+    description: Allows choosing the account that collected tax is paid into.
+    default: op
   eztax.command.preset:
     description: Allows replacing the tax rules with a ready-made setup.
     default: op
@@ -58,6 +64,9 @@ permissions:
   eztax.command.transactiontax.manage:
     description: Allows modifying transaction tax configuration.
     default: op
+  eztax.exempt:
+    description: Exempts the player from all EzTax taxes and fees.
+    default: false
   eztax.command.exempt:
     description: Allows exempting players from taxes.
     default: op

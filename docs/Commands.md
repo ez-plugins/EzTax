@@ -35,6 +35,7 @@ These commands are available to regular players by default.
 | `/tax show` | Display a detailed breakdown of your taxes | `eztax.command.showtax` |
 | `/tax fines` | Display a detailed breakdown of your fines | `eztax.command.showfines` |
 | `/tax stats` | View server-wide tax statistics | `eztax.command.stats` |
+| `/tax summary` | Show again what was taxed while you were offline | `eztax.command.summary` |
 
 ---
 
@@ -47,6 +48,7 @@ These commands require operator permissions or explicit permission nodes.
 | `/tax reload` | Reload the plugin configuration without restarting | `eztax.command.reload` |
 | `/tax sinks` | Display the configured economic sink destinations | `eztax.command.sinks` |
 | `/tax preset [name]` | List the ready-made tax setups; `/tax preset <name> confirm` applies one and backs up `config.yml` | `eztax.command.preset` |
+| `/tax account [set <name>\|disable]` | Show, set or disable the account that collected tax is paid into. See [Tax Sink](config/tax-sink.md) | `eztax.command.account` |
 | `/tax preview` | Show what the next wealth tax and inactivity fee runs would collect and who pays most, without charging. Also works for taxes that are switched off | `eztax.command.preview` |
 | `/tax runtaxpayment` | Manually trigger an immediate tax payment run | `eztax.command.runtaxpayment` |
 | `/tax runwealthtax` | Manually trigger an immediate wealth tax cycle | `eztax.command.runwealthtax` |
