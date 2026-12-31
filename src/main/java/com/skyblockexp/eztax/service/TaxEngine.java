@@ -31,6 +31,8 @@ public class TaxEngine {
     private TaxCollectionListener collectionListener;
     private final TaxAccount taxAccount;
     private boolean warnedUnknownAccount;
+    private boolean warnedNoBanks;
+    private final BankBalances bankBalances = new BankBalances();
 
     /** The tax account is never charged: its own money would only come straight back to it. */
     public boolean isTaxAccount(OfflinePlayer player) {
@@ -360,7 +362,7 @@ public class TaxEngine {
             return 0.0;
         }
         
-        double balance = economy.getBalance(player);
+        double balance = economy.getBalance(player) + sum(countedBanks(player));
         if (balance <= config.getWealthTaxThreshold()) {
             return 0.0;
         }
@@ -491,14 +493,14 @@ public class TaxEngine {
         if (economy == null || amount <= 0) {
             return false;
         }
-        double balance = economy.getBalance(player);
+        double wallet = economy.getBalance(player);
+        Map<String, Double> banks = sink == TaxSink.WEALTH ? countedBanks(player) : Map.of();
+        double balance = wallet + sum(banks);
         if (amount > balance) {
             debug(String.format(Locale.US, "%s tax skipped for %s (insufficient balance).", sink.name(), player.getUniqueId()));
             return false;
         }
-        EconomyResponse response = com.skyblockexp.eztax.economy.TaxedEconomy.withoutTax(() -> economy.withdrawPlayer(player, amount));
-        if (!response.transactionSuccess()) {
-            debug(String.format(Locale.US, "%s tax failed for %s (%s).", sink.name(), player.getUniqueId(), response.errorMessage));
+        if (!withdraw(player, amount, banks.isEmpty() ? amount : Math.min(amount, Math.max(0.0, wallet)), banks, sink)) {
             return false;
         }
         statsService.recordTax(sink, amount);
@@ -531,12 +533,67 @@ public class TaxEngine {
         return true;
     }
 
+    private Map<String, Double> countedBanks(OfflinePlayer player) {
+        if (!config.isWealthTaxIncludeBanks() || economy == null) {
+            return Map.of();
+        }
+        if (!economy.hasBankSupport()) {
+            if (!warnedNoBanks) {
+                warnedNoBanks = true;
+                logger.warning("[EzTax] wealth-tax.include-banks is on, but the economy plugin has no banks.");
+            }
+            return Map.of();
+        }
+        String sinkBank = SinkDestination.fromString(config.getSinkDestination()) == SinkDestination.BANK
+                ? config.getSinkTargetBank() : null;
+        return bankBalances.of(economy, player, sinkBank);
+    }
+
+    /**
+     * Take {@code fromWallet} from the player and the rest of {@code amount} from their banks. When any
+     * part fails, what was already taken is returned, so a tax is never half collected.
+     */
+    private boolean withdraw(OfflinePlayer player, double amount, double fromWallet, Map<String, Double> banks, TaxSink sink) {
+        return com.skyblockexp.eztax.economy.TaxedEconomy.withoutTax(() -> {
+            if (fromWallet > 0) {
+                EconomyResponse response = economy.withdrawPlayer(player, fromWallet);
+                if (!response.transactionSuccess()) {
+                    debug(String.format(Locale.US, "%s tax failed for %s (%s).", sink.name(), player.getUniqueId(), response.errorMessage));
+                    return false;
+                }
+            }
+            double remaining = roundCurrency(amount - fromWallet);
+            Map<String, Double> taken = new LinkedHashMap<>();
+            for (Map.Entry<String, Double> bank : banks.entrySet()) {
+                if (remaining <= 0) {
+                    break;
+                }
+                double part = Math.min(remaining, bank.getValue());
+                if (!economy.bankWithdraw(bank.getKey(), part).transactionSuccess()) {
+                    continue;
+                }
+                taken.put(bank.getKey(), part);
+                remaining = roundCurrency(remaining - part);
+            }
+            if (remaining <= 0) {
+                return true;
+            }
+            taken.forEach(economy::bankDeposit);
+            if (fromWallet > 0) {
+                economy.depositPlayer(player, fromWallet);
+            }
+            debug(String.format(Locale.US, "%s tax failed for %s (bank withdrawal refused).", sink.name(), player.getUniqueId()));
+            return false;
+        });
+    }
+
     /**
      * Route the collected {@code amount} to the configured {@link SinkDestination}.
      *
      * <ul>
      *   <li>{@code burn}    — money is already removed; nothing extra happens.</li>
      *   <li>{@code player}  — money is deposited into the named player's account.</li>
+     *   <li>{@code bank}    — money is deposited into a Vault bank.</li>
      *   <li>{@code pool}    — money is split equally among all currently online players.</li>
      *   <li>{@code command} — a console command is executed with {@code %amount%} replaced.</li>
      * </ul>
@@ -556,6 +613,9 @@ public class TaxEngine {
                 break;
             case PLAYER:
                 payTaxAccount(amount);
+                break;
+            case BANK:
+                payTaxBank(amount);
                 break;
             case POOL: {
                 java.util.Collection<? extends Player> online = Bukkit.getOnlinePlayers();
@@ -606,6 +666,17 @@ public class TaxEngine {
             return;
         }
         debug(String.format(Locale.US, "Tax sink PLAYER: deposited %.2f to %s", amount, name));
+    }
+
+    private void payTaxBank(double amount) {
+        String bank = config.getSinkTargetBank();
+        EconomyResponse response = bank.isEmpty() || !economy.hasBankSupport() ? null : economy.bankDeposit(bank, amount);
+        if (response == null || !response.transactionSuccess()) {
+            logger.warning(String.format(Locale.US, "[EzTax] Could not pay %.2f to the tax bank '%s' (%s); the money was removed.",
+                    amount, bank, response == null ? "no bank name or no bank support" : response.errorMessage));
+            return;
+        }
+        debug(String.format(Locale.US, "Tax sink BANK: deposited %.2f to %s", amount, bank));
     }
 
     private double roundCurrency(double amount) {

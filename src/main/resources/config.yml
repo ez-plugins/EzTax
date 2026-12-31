@@ -39,6 +39,9 @@ wealth-tax:
   threshold: 250000
   percentage: 2.0
   interval: DAILY
+  # Also count money in Vault banks the player owns (EzEconomy banks, for example). The tax comes out of
+  # the wallet first, then out of those banks. Plugins that keep money outside Vault banks are not counted.
+  include-banks: false
   # Optional progressive brackets. Define named entries with `limit` (upper bound)
   # and `percent` (tax percent applied to amounts within that bracket).
   # Amounts above the highest bracket are taxed at `percentage` above.
@@ -105,6 +108,7 @@ notifications:
 # Destinations:
 #   burn        — money is destroyed (deflates the economy, the default)
 #   player      — money is deposited into a specific player's account (set target-player)
+#   bank        — money is deposited into a Vault bank (set target-bank)
 #   pool        — money is split equally among all currently online players
 #   command     — a console command is executed; use %amount% as a placeholder for the collected amount
 tax-sink:
@@ -113,6 +117,7 @@ tax-sink:
   # Written by /tax account set so the account follows a name change. Leave empty when editing by hand.
   target-uuid: ""
   target-uuid-name: ""
+  target-bank: ""     # bank name; used when destination=bank
   command: ""         # console command; used when destination=command (e.g. "give %player% diamond 1")
 
 # Storage configuration for persisted statistics (default: YML)

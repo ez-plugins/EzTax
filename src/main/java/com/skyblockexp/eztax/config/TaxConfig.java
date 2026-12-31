@@ -113,6 +113,7 @@ public class TaxConfig {
         this.wealthTaxEnabled = config.getBoolean("wealth-tax.enabled", false);
         this.wealthTaxThreshold = config.getDouble("wealth-tax.threshold", 0.0D);
         this.wealthTaxPercent = config.getDouble("wealth-tax.percentage", 0.0D);
+        this.wealthTaxIncludeBanks = config.getBoolean("wealth-tax.include-banks", false);
         this.wealthTaxInterval = TaxInterval.fromString(config.getString("wealth-tax.interval", "DAILY"));
         ParsedBrackets wealth = parseBrackets(config, "wealth-tax.brackets");
         this.wealthTaxBrackets = wealth.brackets;
@@ -179,6 +180,7 @@ public class TaxConfig {
         // The destination is assigned last, so a concurrent payment never sees it without its target.
         this.sinkTargetPlayer = config.getString("tax-sink.target-player", "");
         this.sinkTargetUuid = parseTargetUuid(config);
+        this.sinkTargetBank = config.getString("tax-sink.target-bank", "").trim();
         this.sinkDestination = config.getString("tax-sink.destination", "burn").toLowerCase();
         this.sinkCommand = config.getString("tax-sink.command", "");
 
@@ -546,6 +548,17 @@ public class TaxConfig {
 
     public int getAlertSeconds() {
         return alertSeconds;
+    }
+
+    private volatile boolean wealthTaxIncludeBanks;
+    private volatile String sinkTargetBank = "";
+
+    public boolean isWealthTaxIncludeBanks() {
+        return wealthTaxIncludeBanks;
+    }
+
+    public String getSinkTargetBank() {
+        return sinkTargetBank;
     }
 
     private volatile boolean shortMoney;

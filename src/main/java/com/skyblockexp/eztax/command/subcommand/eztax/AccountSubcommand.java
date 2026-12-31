@@ -85,7 +85,7 @@ public class AccountSubcommand implements Subcommand {
             return;
         }
         messageManager.send(sender, "account-set", Placeholder.unparsed("player", canonical));
-        if (previous == SinkDestination.POOL || previous == SinkDestination.COMMAND) {
+        if (previous == SinkDestination.BANK || previous == SinkDestination.POOL || previous == SinkDestination.COMMAND) {
             messageManager.send(sender, "account-replaced",
                     Placeholder.unparsed("destination", previous.name().toLowerCase(Locale.ROOT)));
         }
