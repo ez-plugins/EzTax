@@ -34,6 +34,7 @@ Granted to regular players by default (`default: true`).
 | `eztax.command.showtax` | Use `/tax show` — detailed tax breakdown |
 | `eztax.command.showfines` | Use `/tax fines` — detailed fines breakdown |
 | `eztax.command.stats` | Use `/tax stats` — server tax statistics |
+| `eztax.command.summary` | Use `/tax summary` — what was taxed while offline |
 
 ---
 

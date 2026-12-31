@@ -38,10 +38,11 @@ instead. This applies to all tax types: transaction, wealth, inactivity, and dea
 
 ```yaml
 tax-sink:
-  destination: burn   # burn | player | pool | command
+  destination: burn   # burn | player | bank | pool | command
   target-player: ""   # player name (used when destination=player)
   target-uuid: ""     # written by /tax account set
   target-uuid-name: ""
+  target-bank: ""     # bank name (used when destination=bank)
   command: ""         # console command (used when destination=command)
 ```
 
@@ -95,6 +96,20 @@ reload. `set` also stores the player's UUID, so the account follows a name chang
 * Only EzEconomy's default currency reaches it; tax in other currencies is removed.
 * If the economy refuses the deposit, the amount is removed and a warning is logged.
 * `/tax stats` still counts the money as removed.
+
+---
+
+### `bank`
+
+Collected tax is deposited into a Vault bank, for example an EzEconomy bank. Create the bank first.
+
+```yaml
+tax-sink:
+  destination: bank
+  target-bank: "treasury"
+```
+
+If the bank does not exist or refuses the deposit, the amount is removed and a warning is logged.
 
 ---
 

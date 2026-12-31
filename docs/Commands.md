@@ -35,6 +35,7 @@ These commands are available to regular players by default.
 | `/tax show` | Display a detailed breakdown of your taxes | `eztax.command.showtax` |
 | `/tax fines` | Display a detailed breakdown of your fines | `eztax.command.showfines` |
 | `/tax stats` | View server-wide tax statistics | `eztax.command.stats` |
+| `/tax summary` | Show again what was taxed while you were offline | `eztax.command.summary` |
 
 ---
 

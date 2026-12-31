@@ -11,6 +11,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `/tax account [set <name>|disable]` (`eztax.command.account`, default op): pay collected tax into one
   player's account from in game. It is a front end for `tax-sink.destination: player`; `set` also stores the
   player's UUID, so the account follows a name change.
+- Offline tax summary: on join, players see what was taken while they were away, and `/tax summary`
+  (`eztax.command.summary`, default everyone) shows it again. `notifications.offline-summary`.
+- Collections and wealth tax warnings as a boss bar, title or action bar through EzCountdown
+  (`notifications.alerts`, off by default).
+- Short money format (`1.25K`, `3M`, `7.5B`) with `money-format.style: short`.
+- `wealth-tax.include-banks`: count money in Vault banks the player owns, and take what the wallet cannot
+  cover from them. Off by default.
+- `tax-sink.destination: bank` with `tax-sink.target-bank`: pay collected tax into a Vault bank.
+- A `tax_reduction` boost effect for EzBoost: the amplifier is the percentage taken off the player's wealth,
+  transaction and death taxes while the boost is active.
 
 ### Changed
 - The tax account is no longer charged taxes or fees, since its money came straight back to it. Balances end

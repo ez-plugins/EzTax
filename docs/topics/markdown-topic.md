@@ -61,6 +61,7 @@ Paper, Folia and forks, Spigot 1.21.1 – 26.4 • Java 21+ • Vault required �
 * **/tax reload** – Reload config (admin)
 * **/tax preview** – Show what the next runs would collect (admin)
 * **/tax preset <name> confirm** – Apply a ready-made tax setup (admin)
+* **/tax summary** – See what was taxed while you were offline
 * **/tax account set <name>** – Pay collected tax into one account; `/tax account disable` turns it off (admin)
 * **/tax sinks** – View configured tax sink destinations (admin)
 * **/tax runwealthtax** – Manually trigger a wealth tax cycle (admin/testing)
@@ -172,7 +173,7 @@ transaction-tax:
 
 * **Q: What changed in 2.4.0?**
 
-* A: `/tax account` to pay collected tax into one account from in game, and a fix for plugins that kept using old tax settings after `/tax reload`.
+* A: `/tax account` to pay collected tax into one account from in game, an offline tax summary, screen alerts, short money amounts, bank support, EzBoost tax reductions, and a fix for plugins that kept using old tax settings after `/tax reload`.
 
 * **Q: What changed in 2.3.0?**
 
