@@ -23,7 +23,7 @@ public final class EzCountdownAlerts {
      * Must run on the server thread.
      *
      * @param displays any of {@code bossbar}, {@code title} and {@code actionbar}
-     * @param text     already coloured with legacy codes
+     * @param text     coloured with {@code &} codes
      */
     public static void show(Player player, String text, Set<String> displays, int seconds) {
         RegisteredServiceProvider<EzCountdownApi> registration =

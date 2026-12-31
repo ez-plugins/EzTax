@@ -83,7 +83,8 @@ public class NotificationService implements TaxCollectionListener {
         if (displays.isEmpty() || Bukkit.getPluginManager().getPlugin("EzCountdown") == null) {
             return;
         }
-        String text = LegacyComponentSerializer.legacySection()
+        // '&' codes: EzCountdown reads the text as MiniMessage, which rejects the section sign.
+        String text = LegacyComponentSerializer.legacyAmpersand()
                 .serialize(new com.skyblockexp.eztax.config.Messages(plugin).message(key, placeholders));
         // Collections also run off the server thread, which EzCountdown does not allow.
         new PluginScheduler(plugin).runGlobal(() -> {

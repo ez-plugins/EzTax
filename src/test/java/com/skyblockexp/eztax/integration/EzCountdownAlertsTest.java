@@ -56,6 +56,10 @@ public class EzCountdownAlertsTest extends AbstractEzTaxTest {
 
         assertEquals(1, sent.size());
         assertEquals(7, sent.get(0).getDurationSeconds());
+        String text = sent.get(0).getFormatMessage();
+        assertTrue(text.contains("Wealth tax") && text.contains("&") && !text.contains("\u00a7"), text);
+        // EzCountdown parses the text with MiniMessage.
+        assertDoesNotThrow(() -> net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize(text));
         assertEquals(java.util.EnumSet.of(DisplayType.BOSS_BAR, DisplayType.TITLE), sent.get(0).getDisplayTypes());
         assertEquals(List.of(player), List.copyOf(receivers.get(0)));
     }

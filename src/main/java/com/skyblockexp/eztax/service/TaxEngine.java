@@ -243,20 +243,22 @@ public class TaxEngine {
         recordTransactionTax(playerId.toString(), amount);
     }
 
-    /** {@code who} is a UUID or, for the Vault calls that only pass one, a player name. */
-    @SuppressWarnings("deprecation")
+    /**
+     * Only payers identified by UUID are noted: finding the player behind a bare name can mean a web
+     * lookup on the server thread.
+     */
     private void noteIfOffline(String who, double amount) {
-        if (offlineTaxLog == null || who == null || Bukkit.getPlayerExact(who) != null) {
+        if (offlineTaxLog == null || who == null || who.length() != 36) {
             return;
         }
-        OfflinePlayer player;
+        UUID id;
         try {
-            player = Bukkit.getOfflinePlayer(UUID.fromString(who));
+            id = UUID.fromString(who);
         } catch (IllegalArgumentException notAnId) {
-            player = Bukkit.getOfflinePlayer(who);
+            return;
         }
-        if (!player.isOnline()) {
-            offlineTaxLog.record(player.getUniqueId(), TaxSink.TRANSACTION, amount);
+        if (!Bukkit.getOfflinePlayer(id).isOnline()) {
+            offlineTaxLog.record(id, TaxSink.TRANSACTION, amount);
         }
     }
 
