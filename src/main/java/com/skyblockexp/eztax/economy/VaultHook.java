@@ -1,5 +1,6 @@
 package com.skyblockexp.eztax.economy;
 
+import com.skyblockexp.eztax.EzTaxPlugin;
 import com.skyblockexp.eztax.config.TaxConfig;
 import com.skyblockexp.eztax.service.TaxEngine;
 import net.milkbowl.vault.economy.Economy;
@@ -86,7 +87,18 @@ public class VaultHook {
             registered = true;
             return;
         }
-        this.taxedEconomy = new TaxedEconomy(economy, taxEngine, config, plugin.getLogger());
+        TaxedEconomy kept = keptWrapper();
+        if (kept != null) {
+            // Stay on the same economy while it is registered: a newer provider may itself wrap this wrapper.
+            Economy delegate = isRegistered(kept.getDelegate()) ? kept.getDelegate() : economy;
+            kept.rebind(delegate, taxEngine, config);
+            this.taxedEconomy = kept;
+        } else {
+            this.taxedEconomy = new TaxedEconomy(economy, taxEngine, config, plugin.getLogger());
+            if (plugin instanceof EzTaxPlugin) {
+                ((EzTaxPlugin) plugin).setEconomyWrapper(taxedEconomy);
+            }
+        }
         plugin.getServer().getServicesManager().register(Economy.class, taxedEconomy, plugin, ServicePriority.Highest);
         // Update internal reference so callers can obtain the taxed wrapper after registration
         this.economy = this.taxedEconomy;
@@ -104,7 +116,19 @@ public class VaultHook {
             return;
         }
         plugin.getServer().getServicesManager().unregister(Economy.class, taxedEconomy);
+        taxedEconomy.detach();
         registered = false;
         plugin.getLogger().info("Transaction taxes: economy wrapper removed.");
+    }
+
+    /** The wrapper made before a reload, or {@code null}. */
+    private TaxedEconomy keptWrapper() {
+        Object kept = plugin instanceof EzTaxPlugin ? ((EzTaxPlugin) plugin).getEconomyWrapper() : null;
+        return kept instanceof TaxedEconomy ? (TaxedEconomy) kept : null;
+    }
+
+    private boolean isRegistered(Economy provider) {
+        return plugin.getServer().getServicesManager().getRegistrations(Economy.class).stream()
+                .anyMatch(registration -> registration.getProvider() == provider);
     }
 }

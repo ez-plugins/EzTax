@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [2.4.0] — Unreleased
+
+### Fixed
+- After `/tax reload` (or any other reload), plugins that had already looked up the Vault economy kept
+  taxing with the old settings and could overwrite newer statistics. Only affected servers with
+  `transaction-tax.capture-commands: false`.
+
 ## [2.3.0] — 2026-12-27
 
 ### Added

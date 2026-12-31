@@ -12,6 +12,17 @@ public class EzTaxPlugin extends JavaPlugin {
     private PluginBootstrap bootstrap;
     private PluginScheduler pluginScheduler;
 
+    /** The taxed Vault economy, kept across reloads. Typed as Object because Vault is optional. */
+    private Object economyWrapper;
+
+    public Object getEconomyWrapper() {
+        return economyWrapper;
+    }
+
+    public void setEconomyWrapper(Object economyWrapper) {
+        this.economyWrapper = economyWrapper;
+    }
+
     @Override
     public void onEnable() {
         pluginScheduler = new PluginScheduler(this);
