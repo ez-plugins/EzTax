@@ -153,6 +153,20 @@ public class TaxConfig {
 
         this.notifyPlayers = config.getBoolean("notifications.player-message", true);
         this.offlineSummaryEnabled = config.getBoolean("notifications.offline-summary", true);
+        this.alertSeconds = Math.max(1, config.getInt("notifications.alerts.seconds", 5));
+        java.util.Set<String> displays = new java.util.LinkedHashSet<>();
+        for (String display : config.getStringList("notifications.alerts.displays")) {
+            String name = display.trim().toLowerCase(java.util.Locale.ROOT).replace("_", "").replace("-", "");
+            if (name.equals("bossbar") || name.equals("title") || name.equals("actionbar")) {
+                displays.add(name);
+            } else {
+                plugin.getLogger().warning("Unknown alert display '" + display + "'. Use bossbar, title or actionbar.");
+            }
+        }
+        this.alertDisplays = java.util.Collections.unmodifiableSet(displays);
+        if (!displays.isEmpty() && plugin.getServer().getPluginManager().getPlugin("EzCountdown") == null) {
+            plugin.getLogger().warning("notifications.alerts.displays needs the EzCountdown plugin, which is not installed.");
+        }
         this.warningsEnabled = config.getBoolean("notifications.warnings.enabled", true);
         this.warningsBroadcast = config.getBoolean("notifications.warnings.broadcast", false);
         this.warningsOnJoin = config.getBoolean("notifications.warnings.on-join", true);
@@ -521,6 +535,17 @@ public class TaxConfig {
 
     public boolean isOfflineSummaryEnabled() {
         return offlineSummaryEnabled;
+    }
+
+    private volatile java.util.Set<String> alertDisplays = java.util.Set.of();
+    private volatile int alertSeconds = 5;
+
+    public java.util.Set<String> getAlertDisplays() {
+        return alertDisplays;
+    }
+
+    public int getAlertSeconds() {
+        return alertSeconds;
     }
 
     private volatile boolean shortMoney;

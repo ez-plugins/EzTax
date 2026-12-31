@@ -138,6 +138,20 @@
             <version>2.1.2</version>
             <scope>provided</scope>
         </dependency>
+        <!-- Optional runtime integration: boss bar, title and action bar tax alerts.
+             Keep this last: the jar bundles an older Adventure that would otherwise shadow ours in tests. -->
+        <dependency>
+            <groupId>com.github.ez-plugins</groupId>
+            <artifactId>EzCountdown</artifactId>
+            <version>2.0.2</version>
+            <scope>provided</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
     </dependencies>
 
     <build>

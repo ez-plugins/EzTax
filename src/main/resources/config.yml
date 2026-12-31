@@ -79,6 +79,10 @@ notifications:
   player-message: true
   # On join, tell a player what was taken while they were offline. /tax summary shows it again.
   offline-summary: true
+  # Also show collections and wealth tax warnings on screen. Needs the EzCountdown plugin.
+  alerts:
+    displays: []   # any of: bossbar, title, actionbar
+    seconds: 5
   # Warn players before the next wealth tax run. Only players who would actually be charged
   # get a message, and it includes the amount they should expect.
   warnings:
