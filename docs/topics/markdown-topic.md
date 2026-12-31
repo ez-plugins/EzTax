@@ -1,6 +1,6 @@
 **Modern, configurable tax system for Vault-based Minecraft economies**
 
-Paper, Folia and forks, Spigot 1.21.1 – 26.4 • Java 21+ • Vault required • Optional: [EzEconomy](https://modrinth.com/plugin/ezeconomy), [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/), [EzSeasons](https://modrinth.com/plugin/ezseasons)
+Paper, Folia and forks, Spigot 1.21.1 – 26.4 • Java 21+ • Vault required • Optional: [EzEconomy](https://modrinth.com/plugin/ezeconomy), [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/), [EzSeasons](https://modrinth.com/plugin/ezseasons), [EzCountdown](https://modrinth.com/plugin/ezcountdown), [EzBoost](https://modrinth.com/plugin/ezboost)
 
 ## **Why EzTax?**
 
@@ -11,7 +11,13 @@ Paper, Folia and forks, Spigot 1.21.1 – 26.4 • Java 21+ • Vault required �
 * **Player Exemptions** – Exempt specific players from taxation
 * **Inactivity Fees** – Tax players who have not been online for a set number of days
 * **Death Fees** – Charge a percentage of balance on player death (configurable worlds/exemptions)
-* **Tax Sinks** – Route collected taxes to a server account or remove them from the economy
+* **Tax Sinks** – Route collected taxes to a player account, a bank, all online players or a command, or remove them from the economy
+* **Tax Account** – `/tax account set <name>` pays all collected tax into one player account from in game
+* **Offline Summary** – Players see on join what was taxed while they were away, again with `/tax summary`
+* **Screen Alerts** – Show collections and warnings as a boss bar, title or action bar through EzCountdown
+* **Bank Support** – Count owned Vault bank balances for the wealth tax, or pay collected tax into a bank
+* **Short Money Format** – Show amounts as 1.25K, 3M or 7.5B
+* **Tax Boosts** – Sell or hand out temporary tax reductions with an EzBoost `tax_reduction` boost
 * **Tax History** – Paginated, per-player transaction history via `/tax history`
 * **Stats & Sinks** – View total tax collected and breakdown by type with `/tax stats` and `/tax sinks`
 * **In-Game Config GUI** – Edit tax settings live from an inventory GUI
@@ -86,6 +92,7 @@ Paper, Folia and forks, Spigot 1.21.1 – 26.4 • Java 21+ • Vault required �
 * eztax.command.preview – Preview the next tax runs (default: op)
 * eztax.command.preset – Apply a tax preset (default: op)
 * eztax.command.account – Choose the tax account (default: op)
+* eztax.command.summary – View what was taxed while offline (default: everyone)
 * eztax.command.sinks – View tax sinks (default: op)
 * eztax.command.runwealthtax – Trigger wealth tax run (default: op)
 * eztax.command.runtaxpayment – Trigger tax payment run (default: op)
@@ -107,7 +114,8 @@ Paper, Folia and forks, Spigot 1.21.1 – 26.4 • Java 21+ • Vault required �
 * Wealth tax threshold, percentage, and schedule interval
 * Inactivity fee: days threshold, flat fee, percentage
 * Death fee: percentage, maximum loss, world exemptions
-* Tax sink: route to a named player account or remove from economy
+* Tax sink: player account, bank, online players, command or burn
+* Money format: your economy's own, or short (1.25K)
 * MySQL storage: host, port, database, table prefix
 * Notifications: warning lead times, join reminders, broadcast summaries and minimum totals
 * Debug mode for troubleshooting
@@ -145,6 +153,8 @@ transaction-tax:
 * **EzEconomy** – [Modern Vault Economy Plugin](https://modrinth.com/plugin/ezeconomy)
 * **PlaceholderAPI** – Optional (soft-depend). Placeholders: `wealth_due`, `tax_due`, `fines_due`, `total_collected`, `daily_collected`, `weekly_collected`, `treasury` (each also as `_formatted`), `next_wealth`, `next_inactivity`, `exempt`
 * **EzSeasons** – Season-reset summary logged automatically (soft-depend)
+* **EzCountdown** – Screen alerts for collections and warnings (soft-depend)
+* **EzBoost** – Temporary tax reductions as boosts (soft-depend)
 * Works with any Vault provider
 
 
@@ -173,7 +183,7 @@ transaction-tax:
 
 * **Q: What changed in 2.4.0?**
 
-* A: `/tax account` to pay collected tax into one account from in game, an offline tax summary, screen alerts, short money amounts, bank support, EzBoost tax reductions, and a fix for plugins that kept using old tax settings after `/tax reload`.
+* A: `/tax account` to pay collected tax into one account from in game, an offline tax summary, screen alerts, short money amounts, bank support, EzBoost tax reductions, a working `eztax.exempt` permission, and a fix for plugins that kept using old tax settings after `/tax reload`.
 
 * **Q: What changed in 2.3.0?**
 
