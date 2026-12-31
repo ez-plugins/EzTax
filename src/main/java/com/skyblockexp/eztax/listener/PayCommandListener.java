@@ -125,7 +125,8 @@ public class PayCommandListener implements Listener {
                 return;
             }
             // The recipient gets less, so it is the recipient who bears this tax.
-            double tax = taxEngine.isTaxAccount(target) ? 0.0 : taxEngine.calculateTransactionTaxForPlayer(sender, amount);
+            double tax = taxEngine.isTaxAccount(target) || taxEngine.isExempt(target.getUniqueId())
+                    ? 0.0 : taxEngine.calculateTransactionTaxForPlayer(sender, amount);
             double net = amount - tax;
             if (net <= 0) {
                 sender.sendMessage("Payment amount too small after tax.");

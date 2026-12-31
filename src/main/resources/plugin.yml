@@ -64,6 +64,9 @@ permissions:
   eztax.command.transactiontax.manage:
     description: Allows modifying transaction tax configuration.
     default: op
+  eztax.exempt:
+    description: Exempts the player from all EzTax taxes and fees.
+    default: false
   eztax.command.exempt:
     description: Allows exempting players from taxes.
     default: op

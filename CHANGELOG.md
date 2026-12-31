@@ -32,6 +32,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - After `/tax reload` (or any other reload), plugins that had already looked up the Vault economy kept
   taxing with the old settings and could overwrite newer statistics. Only affected servers with
   `transaction-tax.capture-commands: false`.
+- The documented `eztax.exempt` permission did nothing. Players who have it are now left out of every tax and
+  fee. It is remembered from their last session so it also applies while they are offline. Nobody has it by
+  default, but a wildcard grant such as `eztax.*` can include it.
+- Players added with `/tax exempt` still paid transaction tax on payments made while they were offline, or by
+  plugins that pay by player name.
 
 ## [2.3.0] — 2026-12-27
 

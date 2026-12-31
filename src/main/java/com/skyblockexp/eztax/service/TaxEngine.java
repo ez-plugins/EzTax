@@ -57,6 +57,28 @@ public class TaxEngine {
         return offlineTaxLog;
     }
 
+    /** {@code true} when nothing may be charged to this player. */
+    public boolean isExempt(UUID playerId) {
+        return exemptionService != null && exemptionService.isExempt(playerId);
+    }
+
+    /** As {@link #isExempt(UUID)}, for economy calls that only pass a name. */
+    public boolean isExempt(String playerName) {
+        if (exemptionService == null || playerName == null || playerName.isEmpty()) {
+            return false;
+        }
+        Player online = Bukkit.getPlayerExact(playerName);
+        if (online != null) {
+            return exemptionService.isExempt(online.getUniqueId());
+        }
+        if (!exemptionService.hasStoredExemptions()) {
+            return false;
+        }
+        @SuppressWarnings("deprecation")
+        OfflinePlayer offline = Bukkit.getOfflinePlayer(playerName);
+        return exemptionService.isExempt(offline.getUniqueId());
+    }
+
     public void setCollectionListener(TaxCollectionListener collectionListener) {
         this.collectionListener = collectionListener;
     }

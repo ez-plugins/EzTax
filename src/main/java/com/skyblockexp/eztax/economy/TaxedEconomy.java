@@ -295,7 +295,7 @@ public class TaxedEconomy implements Economy {
                 ? delegate.withdrawPlayer(playerName, amount)
                 : delegate.withdrawPlayer(playerName, worldName, amount);
         }
-        double tax = mutableTaxEngine.calculateTransactionTax(amount);
+        double tax = mutableTaxEngine.isExempt(playerName) ? 0.0 : mutableTaxEngine.calculateTransactionTax(amount);
         if (tax <= 0) {
             return worldName == null
                 ? delegate.withdrawPlayer(playerName, amount)
@@ -340,7 +340,7 @@ public class TaxedEconomy implements Economy {
         if (player.isOnline() && player.getPlayer() != null) {
             tax = mutableTaxEngine.calculateTransactionTaxForPlayer(player.getPlayer(), amount);
         } else {
-            tax = mutableTaxEngine.calculateTransactionTax(amount);
+            tax = mutableTaxEngine.isExempt(player.getUniqueId()) ? 0.0 : mutableTaxEngine.calculateTransactionTax(amount);
         }
         
         if (tax <= 0) {
@@ -377,7 +377,7 @@ public class TaxedEconomy implements Economy {
                 ? delegate.depositPlayer(playerName, amount)
                 : delegate.depositPlayer(playerName, worldName, amount);
         }
-        double tax = mutableTaxEngine.calculateTransactionTax(amount);
+        double tax = mutableTaxEngine.isExempt(playerName) ? 0.0 : mutableTaxEngine.calculateTransactionTax(amount);
         if (tax <= 0) {
             return worldName == null
                 ? delegate.depositPlayer(playerName, amount)
@@ -422,7 +422,7 @@ public class TaxedEconomy implements Economy {
         if (player.isOnline() && player.getPlayer() != null) {
             tax = mutableTaxEngine.calculateTransactionTaxForPlayer(player.getPlayer(), amount);
         } else {
-            tax = mutableTaxEngine.calculateTransactionTax(amount);
+            tax = mutableTaxEngine.isExempt(player.getUniqueId()) ? 0.0 : mutableTaxEngine.calculateTransactionTax(amount);
         }
         
         if (tax <= 0) {
