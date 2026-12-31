@@ -409,6 +409,9 @@ public class TaxEngine {
     }
 
     public String format(double amount) {
+        if (config.isShortMoney()) {
+            return config.formatAmount(amount);
+        }
         return economy != null ? economy.format(amount) : String.format(Locale.US, "%.2f", amount);
     }
 

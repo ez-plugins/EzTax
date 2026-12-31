@@ -60,6 +60,12 @@ public class EzTaxPlugin extends JavaPlugin {
         return bootstrap != null ? (bootstrap.getTaxEngineComponent() != null ? bootstrap.getTaxEngineComponent().getTaxEngine() : null) : null;
     }
 
+    /** An amount as screens without the economy's own formatting show it; see {@code money-format}. */
+    public String formatAmount(double amount) {
+        com.skyblockexp.eztax.config.TaxConfig taxConfig = bootstrap != null ? bootstrap.getTaxConfig() : null;
+        return taxConfig != null ? taxConfig.formatAmount(amount) : String.format(java.util.Locale.US, "%.2f", amount);
+    }
+
     private void registerListeners() {
         // no-op; listeners are registered by bootstrap components
     }

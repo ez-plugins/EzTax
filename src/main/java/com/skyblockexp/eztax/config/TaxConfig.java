@@ -148,6 +148,8 @@ public class TaxConfig {
         }
 
         this.treasuryEnabled = config.getBoolean("server-treasury.enabled", true);
+        this.shortMoney = "short".equalsIgnoreCase(config.getString("money-format.style", "economy"));
+        this.moneySymbol = config.getString("money-format.symbol", "");
 
         this.notifyPlayers = config.getBoolean("notifications.player-message", true);
         this.warningsEnabled = config.getBoolean("notifications.warnings.enabled", true);
@@ -512,5 +514,20 @@ public class TaxConfig {
         public double getPercent() {
             return percent;
         }
+    }
+
+    private volatile boolean shortMoney;
+    private volatile String moneySymbol = "";
+
+    /** {@code true} for {@code money-format.style: short}: EzTax writes 1.25K instead of asking the economy. */
+    public boolean isShortMoney() {
+        return shortMoney;
+    }
+
+    /** An amount for screens that show a bare number: {@code 1250.00}, or {@code $1.25K} in the short style. */
+    public String formatAmount(double amount) {
+        return shortMoney
+                ? moneySymbol + com.skyblockexp.eztax.util.MoneyFormat.compact(amount)
+                : String.format(java.util.Locale.US, "%.2f", amount);
     }
 }

@@ -36,14 +36,14 @@ public class TaxGUI extends GUI {
                 .name("Total Collected")
                 .build();
         List<String> lore = new ArrayList<>();
-        lore.add("Total: " + String.format("%.2f", statsService.getTotalRemoved()));
-        lore.add("Daily: " + String.format("%.2f", statsService.getDailyRemoved()));
-        lore.add("Weekly: " + String.format("%.2f", statsService.getWeeklyRemoved()));
+        lore.add("Total: " + plugin.formatAmount(statsService.getTotalRemoved()));
+        lore.add("Daily: " + plugin.formatAmount(statsService.getDailyRemoved()));
+        lore.add("Weekly: " + plugin.formatAmount(statsService.getWeeklyRemoved()));
         // apply lore
         setItem(11, new IconBuilder(Material.PAPER).name("Totals").lore(lore).build());
 
         // Treasury
-        setItem(13, new IconBuilder(Material.CHEST).name("Treasury").lore(List.of("Balance: " + String.format("%.2f", statsService.getTreasuryBalance()))).build());
+        setItem(13, new IconBuilder(Material.CHEST).name("Treasury").lore(List.of("Balance: " + plugin.formatAmount(statsService.getTreasuryBalance()))).build());
 
         // Pay button opens PayGUI
         setItem(15, new IconBuilder(Material.EMERALD).name("Pay Taxes").build());

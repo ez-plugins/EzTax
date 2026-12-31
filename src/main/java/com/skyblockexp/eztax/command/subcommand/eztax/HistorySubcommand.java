@@ -135,8 +135,8 @@ public class HistorySubcommand implements Subcommand {
             messageManager.send(sender, "history-entry",
                     Placeholder.parsed("date", date),
                     Placeholder.parsed("type", sink),
-                    Placeholder.parsed("amount", String.format(Locale.US, "%.2f", event.getAmount())),
-                    Placeholder.parsed("balance_before", String.format(Locale.US, "%.2f", event.getBalanceBefore())));
+                    Placeholder.parsed("amount", plugin.formatAmount(event.getAmount())),
+                    Placeholder.parsed("balance_before", plugin.formatAmount(event.getBalanceBefore())));
         }
 
         messageManager.send(sender, "history-footer",

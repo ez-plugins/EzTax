@@ -66,6 +66,13 @@ death-fee:
 server-treasury:
   enabled: true
 
+# How EzTax writes money in its own messages and menus.
+#   economy — as your economy plugin formats it (menus with bare numbers show 1250.00)
+#   short   — 950, 1.25K, 3M, 7.5B
+money-format:
+  style: economy
+  symbol: ""   # put in front of short amounts, for example "$"
+
 # Chat messages about taxes. Texts live in messages.yml.
 notifications:
   # Tell a player in chat when a tax or fee was taken from them while they are online.
